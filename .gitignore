@@ -24,6 +24,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 *.log
+.eslintcache
+tmp/
+temp/
 
 # Vercel & Deployment
 .vercel
@@ -47,3 +50,4 @@ desktop.ini
 # AI Agents & Skills
 .agents/
 .claude/
+.superpowers/

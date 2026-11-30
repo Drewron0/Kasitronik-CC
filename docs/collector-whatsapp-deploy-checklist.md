@@ -2,7 +2,7 @@
 
 Dokumen ini adalah panduan langkah demi langkah dari nol hingga aplikasi siap di-deploy ke produksi. Ikuti setiap item secara berurutan; jangan melompati bagian **Edge Case**, **Keamanan**, maupun **Validasi Lapangan**.
 
-Acuan arsitektur: `docs/superpowers/specs/2026-11-24-pengepul-whatsapp-design.md` (Revisi 5) & `docs/superpowers/plans/2026-11-24-pengepul.md`.
+Acuan arsitektur: `docs/superpowers/specs/2026-11-30-collector-whatsapp-design.md` (Revisi 5) & `docs/superpowers/plans/2026-11-30-collector-whatsapp-plan.md`.
 
 ---
 

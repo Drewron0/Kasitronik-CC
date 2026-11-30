@@ -1,6 +1,6 @@
 # Evaluasi Produk, Positioning, dan Saran Peningkatan: Alur Pengepul & Rekomendasi Terdekat
 
-> **Catatan Arsip Diskusi:** Dokumen ini adalah tinjauan awal terhadap Revisi 4. Rancangan final dan lingkup realistis terbaru mengacu pada `docs/superpowers/specs/2026-11-24-pengepul-whatsapp-design.md` (Revisi 5) dan `docs/analisis-menyeluruh-semua-pihak.md`.
+> **Catatan Arsip Diskusi:** Dokumen ini adalah tinjauan awal terhadap Revisi 4. Rancangan final dan lingkup realistis terbaru mengacu pada `docs/superpowers/specs/2026-11-30-collector-whatsapp-design.md` (Revisi 5) dan `docs/collector-whatsapp-product-analysis.md`.
 
 Dokumen ini disusun sebagai bahan diskusi internal tim berdasarkan tinjauan terhadap:
 - `docs/superpowers/specs/2026-11-24-pengepul-whatsapp-design.md` (Revisi 4)

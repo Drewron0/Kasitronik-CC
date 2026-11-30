@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js 16 App Router, React 19, Supabase (`@supabase/supabase-js`), Leaflet (`MapPicker` yang sudah ada), tes `node --test` dengan `--experimental-strip-types`.
 
-**Spec:** `docs/superpowers/specs/2026-11-24-pengepul-whatsapp-design.md` (Revisi 5)
+**Spec:** `docs/superpowers/specs/2026-11-30-collector-whatsapp-design.md` (Revisi 5)
 
 ## Global Constraints
 

@@ -2,7 +2,7 @@
 
 Gunakan checklist ini secara berurutan untuk menguji seluruh fitur, komponen UI, hak akses, *edge case*, dan responsivitas website Kasitronik. Setiap skenario menyertakan langkah pengujian dan hasil yang diharapkan (*Expected Result*).
 
-> **Catatan Status Fitur:** Bagian A, B, C, D, dan F menguji komponen yang sudah berjalan plus pembaruan Revisi 5 setelah Task 1–6 pada `docs/superpowers/plans/2026-11-24-pengepul.md` selesai diimplementasikan.
+> **Catatan Status Fitur:** Bagian A, B, C, D, dan F menguji komponen yang sudah berjalan plus pembaruan Revisi 5 setelah Task 1–6 pada `docs/superpowers/plans/2026-11-30-collector-whatsapp-plan.md` selesai diimplementasikan.
 
 ---
 

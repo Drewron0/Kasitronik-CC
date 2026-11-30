@@ -1,6 +1,6 @@
 # Justifikasi Produk, Keunggulan Kompetitif, dan Saran Solusi Realistis Kasitronik
 
-> **Catatan Arsip Diskusi:** Dokumen ini merupakan catatan diskusi lanjutan sebelum penyelarasan final. Acuan terbaru berada di `docs/superpowers/specs/2026-11-24-pengepul-whatsapp-design.md` (Revisi 5) dan `docs/analisis-menyeluruh-semua-pihak.md`.
+> **Catatan Arsip Diskusi:** Dokumen ini merupakan catatan diskusi lanjutan sebelum penyelarasan final. Acuan terbaru berada di `docs/superpowers/specs/2026-11-30-collector-whatsapp-design.md` (Revisi 5) dan `docs/collector-whatsapp-product-analysis.md`.
 
 Dokumen ini menjawab pertanyaan lanjutan terkait kelayakan estimasi harga AI, kekuatan alasan membangun website khusus penghubung warga dan pengepul *e-waste*, serta rancangan solusi yang **realistis, simpel, dan menyelesaikan masalah kedua pihak** (warga dan pengepul).
 

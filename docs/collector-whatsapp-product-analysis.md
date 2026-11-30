@@ -1,6 +1,6 @@
 # Analisis Menyeluruh Produk Kasitronik: Semua Pihak, Hipotesis Nilai, dan Lingkup Realistis
 
-Dokumen ini diselaraskan dengan rancangan terbaru (`docs/superpowers/specs/2026-11-24-pengepul-whatsapp-design.md` Revisi 5) dan disusun dengan mempertimbangkan konteks **proyek tim mahasiswa**: sistem harus berjalan *end-to-end*, keputusannya dapat dipertanggungjawabkan secara teknis maupun lapangan, serta jujur memisahkan mana yang **dikerjakan sekarang**, **opsional**, dan **pengembangan lanjutan**.
+Dokumen ini diselaraskan dengan rancangan terbaru (`docs/superpowers/specs/2026-11-30-collector-whatsapp-design.md` Revisi 5) dan disusun dengan mempertimbangkan konteks **proyek tim mahasiswa**: sistem harus berjalan *end-to-end*, keputusannya dapat dipertanggungjawabkan secara teknis maupun lapangan, serta jujur memisahkan mana yang **dikerjakan sekarang**, **opsional**, dan **pengembangan lanjutan**.
 
 ---
 

@@ -50,32 +50,25 @@ Kasitronik adalah web untuk melaporkan barang elektronik bekas agar dapat ditinj
 - Pembatalan laporan yang masih pending.
 
 
-## Yang Belum Dibuat
+## Yang Belum Dibuat / Rencana Pengembangan
 
-- Integrasi WhatsApp otomatis ke pengepul.
-- Dashboard pengepul, magic link klaim order, dan distribusi order.
-- Pengiriman notifikasi status ke warga.
-- Harga otomatis atau optimasi rute penjemputan.
+- Halaman rekomendasi pengepul terdekat (`<= 25 km`) beserta tombol WhatsApp autofill.
+- Pencatatan klik kontak WhatsApp (`whatsapp_clicks`) untuk metrik interaksi.
+- Pendaftaran pengepul mandiri (`/pengepul/daftar`) dengan aktivasi moderasi admin.
+- Harga otomatis, rating pengepul, atau optimasi rute penjemputan (pengembangan lanjutan).
 
 
 ## Alur Pengepul
 
-Pengepul tidak punya akun. Tim mendaftarkan mereka di `/admin/pengepul`, lalu mengirim link pribadi `/p/<token>` lewat WhatsApp sekali saja. Laporan baru dikirim sebagai notifikasi HP (web push) ke 3 pengepul terdekat per gelombang, tiap 30 menit, maksimal 3 gelombang. Warga menerima kabar lewat email dan menyerahkan barang dengan kode 4 angka.
+Pengepul tidak perlu akun login atau dashboard operasional. Mereka mendaftar satu kali lewat `/pengepul/daftar` (nama toko, nomor WhatsApp, lokasi, dan ketersediaan jemput) dengan status awal `active = false`. Admin memverifikasi nomor tersebut lalu mengaktifkannya di `/admin/pengepul`.
+
+Setelah warga mengirim laporan di `/reports/new`, sistem menampilkan hingga 10 pengepul aktif terdekat dalam radius 25 km, lengkap dengan tombol **Hubungi WhatsApp** berisi pesan penawaran otomatis (detail barang, kondisi, link Google Maps, dan *signed URL* foto sementara).
 
 ### Persiapan
 
-1. Jalankan migrasi `supabase/migrations/202611240001_collectors.sql` di SQL editor Supabase.
-2. Buat kunci VAPID: `pnpm dlx web-push generate-vapid-keys`.
-3. Isi semua variabel di bagian "Pengepul flow" pada `.env.example` (lokal di `.env`, produksi sebagai GitHub Secrets dengan nama yang sama).
-4. Jadikan akun tim sebagai admin: di Supabase, Authentication > Users > pilih akun > App Metadata, isi `{"role": "admin"}`.
-5. Pasang crontab di VPS (ganti `RAHASIA` dengan nilai `CRON_SECRET`):
-
-```
-*/5 * * * * curl -fsS -X POST -H "x-cron-secret: RAHASIA" https://kasitronik.ourprojects.my.id/api/cron/dispatch
-0 1,9 * * * curl -fsS -X POST -H "x-cron-secret: RAHASIA" https://kasitronik.ourprojects.my.id/api/cron/digest
-```
-
-Jadwal `1,9` dalam UTC sama dengan 08.00 dan 16.00 WIB. Tanpa kredensial VAPID atau SMTP, notifikasi hanya dicetak ke log server.
+1. Jalankan seluruh migrasi di `supabase/migrations/` (termasuk `202611240001_collectors.sql` dan `202611300001_collectors_recommend.sql`) di SQL editor Supabase.
+2. Isi variabel lingkungan pada `.env.example` (lokal di `.env`, produksi sebagai GitHub Secrets dengan nama yang sama).
+3. Jadikan akun tim sebagai admin: di Supabase, Authentication > Users > pilih akun > App Metadata, isi `{"role": "admin"}`.
 
 ## Pembagian Tugas
 

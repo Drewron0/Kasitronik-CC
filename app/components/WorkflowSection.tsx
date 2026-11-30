@@ -21,13 +21,13 @@ export default function WorkflowSection() {
         </li>
         <li>
           <span className={styles.stepNumber}>02</span>
-          <h3>Verifikasi data</h3>
-          <p>Laporan divalidasi sebelum diteruskan ke mitra pengepul.</p>
+          <h3>Pilih pengepul terdekat</h3>
+          <p>Lihat daftar pengepul terverifikasi terdekat beserta info layanan jemput.</p>
         </li>
         <li>
           <span className={styles.stepNumber}>03</span>
-          <h3>Jadwalkan jemput</h3>
-          <p>Mitra berkoordinasi langsung untuk waktu penjemputan.</p>
+          <h3>Hubungi via WhatsApp</h3>
+          <p>Kirim penawaran lengkap dan titik peta langsung ke WhatsApp pengepul.</p>
         </li>
         <li>
           <span className={styles.stepNumber}>04</span>

@@ -73,7 +73,7 @@ Oleh karena itu, alur disederhanakan menjadi:
 ### 5.1 Peran
 
 - **Warga (penjual):** akun Supabase seperti sekarang (login, buat laporan, pilih pengepul dari rekomendasi, kelola status laporan).
-- **Pengepul:** tidak perlu akun login untuk operasional; cukup mendaftarkan data toko ke database, menunggu aktivasi admin, dan berkomunikasi via WhatsApp. Jika ingin ubah/hapus data, dapat menghubungi admin via WA (atau via link kelola opsional).
+- **Pengepul:** mendaftarkan toko, menunggu aktivasi admin, lalu menerima penawaran warga melalui nomor WhatsApp toko. Admin mengelola perubahan atau penghapusan data melalui halaman moderasi.
 - **Admin:** akun Supabase dengan `app_metadata.role = 'admin'` untuk verifikasi nomor WA pengepul baru, aktivasi/nonaktifkan toko, serta ubah/hapus data atas permintaan pemilik nomor lama.
 
 ### 5.2 Alur utama

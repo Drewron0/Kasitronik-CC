@@ -23,7 +23,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
 
       - name: Install pnpm
         uses: pnpm/action-setup@v4
@@ -47,6 +47,9 @@ jobs:
 
       - name: Lint Code
         run: pnpm run lint
+
+      - name: Run tests
+        run: pnpm test
 
       - name: Build Next.js App
         env:

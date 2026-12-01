@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Header from "./components/Header";
 import HeroSection from "./components/HeroSection";
 import GuideSection from "./components/GuideSection";
@@ -6,6 +7,11 @@ import PreparationSection from "./components/PreparationSection";
 import Footer from "./components/Footer";
 import ScrollReveal from "./components/ScrollReveal";
 import styles from "./page.module.css";
+
+export const metadata: Metadata = {
+  title: { absolute: "Penyaluran Elektronik Bekas | Kasitronik" },
+  description: "Laporkan elektronik bekas, temukan pengepul terdekat, dan hubungi toko melalui WhatsApp.",
+};
 
 export default function Home() {
   return (

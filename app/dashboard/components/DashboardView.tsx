@@ -128,7 +128,7 @@ export default function DashboardView() {
       list = list.filter(
         (i) =>
           i.item_name.toLowerCase().includes(q) ||
-          i.brand_model.toLowerCase().includes(q) ||
+          (i.brand_model || "").toLowerCase().includes(q) ||
           formatCategory(i.category).toLowerCase().includes(q)
       );
     }
@@ -166,10 +166,7 @@ export default function DashboardView() {
       <section className={styles.headerArea}>
         <div className={styles.heading}>
           <p className={styles.eyebrow}>Dashboard Saya</p>
-          <h1 className={styles.title}>Status Penjemputan Elektronik</h1>
-          <p className={styles.description}>
-            Pantau status verifikasi, penerimaan oleh mitra pengepul, penjemputan barang, hingga proses serah terima selesai secara transparan.
-          </p>
+          <h1 className={styles.title}>Riwayat laporan</h1>
         </div>
 
         <Link href="/reports/new" className={styles.newReportButton}>
@@ -388,7 +385,12 @@ export default function DashboardView() {
 
       {/* Modals */}
       <SubmissionDetailModal
+        key={selectedDetailItem?.id}
         item={selectedDetailItem}
+        onCompleted={(id) => {
+          setItems(prev => prev.map(item => item.id === id ? { ...item, status: "completed" } : item));
+          setSelectedDetailItem(null);
+        }}
         onClose={() => setSelectedDetailItem(null)}
         onRequestCancel={(item) => setCancelTargetItem(item)}
       />

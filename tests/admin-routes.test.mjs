@@ -1,5 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import ts from "typescript";
+import { validateCollectorDetails } from "../lib/collector/registration.ts";
 import { createCollectorEntry, listAttention, listCollectorRows, resolveProblemEntry, updateCollectorEntry } from "../lib/collector/services/admin.ts";
 import { isAdminUser } from "../lib/auth/is-admin.ts";
 import { hashToken } from "../lib/collector/tokens.ts";
@@ -10,6 +13,51 @@ const APP = "https://k.test";
 const NOW = new Date("2026-11-24T10:00:00.000Z");
 const area = { latitude: -7.05, longitude: 110.44, radiusKm: 5 };
 const input = (overrides = {}) => ({ name: "Budi", phone: "0812 3456 7890", notifyMode: "instant", areas: [area], ...overrides });
+
+test("moderation route checks access, validates edits and updates only the selected store", async () => {
+  const source = await readFile(new URL("../app/api/admin/collectors/[id]/route.ts", import.meta.url), "utf8");
+  const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } });
+  const shops = new Map([["target", { active: false }], ["other", { active: true }]]);
+  let allowed = false;
+  function mutation(apply) {
+    return { eq(column, id) {
+      assert.equal(column, "id");
+      return { select() { return { async maybeSingle() {
+        if (!shops.has(id)) return { data: null };
+        apply(id);
+        return { data: { id } };
+      } }; } };
+    } };
+  }
+  const modules = {
+    "@/lib/auth/require-admin": { requireAdmin: async () => allowed ? null : new Response(null, { status: 403 }) },
+    "@/lib/collector/admin-server": { adminJson: (data, status = 200) => Response.json(data, { status }), readJsonObject: req => req.json() },
+    "@/lib/collector/registration": { validateCollectorDetails },
+    "@/lib/supabase-admin": { getAdminClient: () => ({ from(table) {
+      assert.equal(table, "collectors");
+      return { update: patch => mutation(id => Object.assign(shops.get(id), patch)), delete: () => mutation(id => shops.delete(id)) };
+    } }) },
+  };
+  const route = {};
+  new Function("require", "exports", outputText)(name => modules[name], route);
+  const params = { params: Promise.resolve({ id: "target" }) };
+  const patch = body => route.PATCH(new Request("https://example.test", { method: "PATCH", body: JSON.stringify(body) }), params);
+  assert.equal((await patch({ active: true })).status, 403);
+  assert.equal((await route.DELETE(new Request("https://example.test"), params)).status, 403);
+  assert.equal(shops.get("target").active, false);
+  allowed = true;
+  assert.equal((await patch({ active: true })).status, 200);
+  assert.equal(shops.get("target").active, true);
+  assert.equal((await patch({ active: false })).status, 200);
+  assert.equal((await patch({ active: true, phone: "invalid" })).status, 400);
+  assert.equal((await patch({ name: "" })).status, 400);
+  const edited = await patch({ name: "Toko Baru", phone: "081234567890", address: "Surabaya", latitude: "-7", longitude: "112", pickup_available: false });
+  assert.equal(edited.status, 200);
+  assert.deepEqual(shops.get("target"), { active: false, name: "Toko Baru", phone: "6281234567890", address: "Surabaya", latitude: -7, longitude: 112, pickup_available: false });
+  assert.equal((await route.DELETE(new Request("https://example.test"), params)).status, 200);
+  assert.equal((await route.DELETE(new Request("https://example.test"), params)).status, 404);
+  assert.deepEqual([...shops.keys()], ["other"]);
+});
 
 test("non-admin gets 403", () => {
   assert.equal(isAdminUser({ app_metadata: { role: "admin" } }), true);

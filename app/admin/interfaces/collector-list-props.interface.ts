@@ -1,6 +1,6 @@
-import type { AdminCollectorRow } from "@/lib/collector/interfaces/admin-collector-row.interface";
+import type { CollectorRecord } from "./collector-record.interface";
 
 export interface CollectorListProps {
-  collectors: AdminCollectorRow[];
-  onChanged: () => void;
+  collectors: CollectorRecord[];
+  onChanged: () => Promise<void>;
 }

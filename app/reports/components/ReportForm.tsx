@@ -178,7 +178,9 @@ export default function ReportForm() {
     setPending(form);
     setLoading("submit");
     try {
-      setSavedId(await submitReport(form));
+      const id = await submitReport(form);
+      setSavedId(id);
+      router.replace(`/reports/${id}/rekomendasi`);
       setPending(null);
     } catch (cause) {
       if (cause instanceof ReportRequestError && cause.status < 500) setPending(null);
@@ -191,12 +193,9 @@ export default function ReportForm() {
   if (savedId) {
     return (
       <section className={styles.result} role="status">
-        <span className={styles.badge}>Menunggu peninjauan</span>
-        <h2>Barang berhasil dikirim</h2>
-        <p>Nomor kiriman: <code>{savedId}</code></p>
+        <h2>Laporan tersimpan</h2>
         <div className={styles.authLinks}>
-          <Link href="/" className={styles.button}>Kembali ke beranda</Link>
-          <button className={styles.secondaryButton} onClick={() => window.location.reload()}>Submit barang lain</button>
+          <Link href={`/reports/${savedId}/rekomendasi`} className={styles.button}>Lihat rekomendasi pengepul</Link>
         </div>
       </section>
     );
@@ -312,7 +311,7 @@ export default function ReportForm() {
               ? "Menyimpan barang..."
               : pending
               ? "Coba kirim kembali"
-              : "Submit barang"}
+              : "Kirim laporan"}
           </button>
         )}
       </div>

@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { getServerSession } from "@/lib/auth/server-session";
 import Header from "@/app/components/Header";
 import Footer from "@/app/components/Footer";
 import ReportForm from "../components/ReportForm";
 import styles from "../reports.module.css";
 
 export const metadata: Metadata = {
-  title: "Submit Barang",
+  title: "Kirim Laporan",
   description: "Kirim barang elektronik bekas dengan detail manual atau saran pengisian dari foto melalui AI Kasitronik.",
 };
 
-export default function ReportPage() {
+export default async function ReportPage() {
+  const { user } = await getServerSession();
+  if (!user) redirect("/login?redirectTo=/reports/new");
   return (
     <div className={styles.page}>
       <Header />

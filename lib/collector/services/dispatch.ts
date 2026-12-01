@@ -10,7 +10,7 @@ import { notifyCollector, safely } from "./notify.ts";
 export async function dispatchWave(ctx: CollectorContext, submissionId: string): Promise<{ offered: number; wave: number | null }> {
   const { store } = ctx;
   const sub = await store.getSubmission(submissionId);
-  if (!sub || sub.status !== "pending") return { offered: 0, wave: null };
+  if (!sub || sub.status !== "pending" || !sub.handoverCode) return { offered: 0, wave: null };
 
   // Claiming the wave number first means a second concurrent caller sees a changed count and stops.
   const wave = sub.waveCount + 1;

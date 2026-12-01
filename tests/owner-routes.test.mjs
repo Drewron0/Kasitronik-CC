@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cancelByOwner, reportProblem } from "../lib/collector/services/owner.ts";
-import { formatPriceLabel, parseRating } from "../app/dashboard/rating.ts";
+import { cancelByOwner, completeByOwner, reportProblem } from "../lib/collector/services/owner.ts";
+import { formatPriceLabel } from "../app/dashboard/utils/price-label.ts";
 import { createMemoryStore } from "./helpers/memory-store.mjs";
 import { createFakeNotifier } from "./helpers/fake-notifier.mjs";
 import { collector, submission } from "./helpers/fixtures.mjs";
@@ -68,11 +68,15 @@ test("problems only for accepted or completed reports of the owner", async () =>
   assert.deepEqual(await reportProblem(accepted.ctx, "other", "sub-1", "Pengepul tidak datang"), { kind: "not_found" });
 });
 
-test("rating payload is validated", () => {
-  assert.deepEqual(parseRating({ rating: 5, review: "  Ramah dan tepat waktu " }), { ok: true, rating: 5, review: "Ramah dan tepat waktu" });
-  assert.deepEqual(parseRating({ rating: 3 }), { ok: true, rating: 3, review: "" });
-  for (const rating of [0, 6, 2.5, "4", null]) assert.equal(parseRating({ rating }).ok, false, String(rating));
-  assert.equal(parseRating({ rating: 4, review: "x".repeat(501) }).ok, false);
+test("only the owner can complete an open report and repeat safely", async () => {
+  const { ctx, store } = setup();
+  assert.equal((await completeByOwner(ctx, "other", "sub-1")).kind, "not_found");
+  assert.equal((await store.getSubmission("sub-1")).status, "pending");
+  assert.equal((await completeByOwner(ctx, "owner-1", "sub-1")).kind, "completed");
+  assert.equal((await completeByOwner(ctx, "owner-1", "sub-1")).kind, "completed");
+  assert.equal((await cancelByOwner(ctx, "owner-1", "sub-1")).kind, "conflict");
+  const cancelled = setup({ status: "cancelled" });
+  assert.equal((await completeByOwner(cancelled.ctx, "owner-1", "sub-1")).kind, "conflict");
 });
 
 test("receipt price label", () => {

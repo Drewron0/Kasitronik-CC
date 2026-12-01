@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import type { SubmissionItem } from "../interfaces/submission-item.interface";
 import {
   formatCategory,
   formatCondition,
@@ -12,21 +11,20 @@ import {
 import StatusStepper from "./StatusStepper";
 import ReceiptModal from "./ReceiptModal";
 import CollectorPanel from "./CollectorPanel";
-import RatingForm from "./RatingForm";
+import Link from "next/link";
+import { ownerRequest } from "../actions/owner-request";
+import type { SubmissionDetailModalProps } from "../interfaces/submission-detail-modal-props.interface";
 import ProblemReportModal from "./ProblemReportModal";
 import styles from "../dashboard.module.css";
-
-interface SubmissionDetailModalProps {
-  item: SubmissionItem | null;
-  onClose: () => void;
-  onRequestCancel?: (item: SubmissionItem) => void;
-}
 
 export default function SubmissionDetailModal({
   item,
   onClose,
   onRequestCancel,
+  onCompleted,
 }: SubmissionDetailModalProps) {
+  const [isCompleting, setCompleting] = useState(false);
+  const [error, setError] = useState("");
   const [failedPhotoId, setFailedPhotoId] = useState<string | null>(null);
   const [showReceipt, setShowReceipt] = useState(false);
   const [problemFor, setProblemFor] = useState<string | null>(null);
@@ -95,8 +93,8 @@ export default function SubmissionDetailModal({
               <StatusStepper status={item.status} />
             </div>
 
-            <CollectorPanel item={item} />
-            <RatingForm key={item.id} item={item} />
+            {item.collector && <CollectorPanel item={item} />}
+
 
             {/* Photo Preview if available */}
             {item.photo_url && !isImgError ? (
@@ -170,8 +168,18 @@ export default function SubmissionDetailModal({
           </div>
 
           <div className={styles.modalFooter}>
-            {/* Eco-Receipt Button when completed */}
-            {item.status === "completed" ? (
+            <Link className={styles.primaryActionButton} href={`/reports/${item.id}/rekomendasi`}>Lihat rekomendasi pengepul</Link>
+            {item.status !== "completed" && item.status !== "cancelled" && onCompleted && (
+              <button type="button" className={styles.actionButton} disabled={isCompleting} onClick={async () => {
+                setCompleting(true);
+                const result = await ownerRequest(`/api/reports/${item.id}/complete`);
+                if (result.success) onCompleted(item.id);
+                else setError(result.error || "Gagal menyelesaikan laporan.");
+                setCompleting(false);
+              }}>{isCompleting ? "Menyimpan..." : "Tandai selesai"}</button>
+            )}
+            {error && <p role="alert" className={styles.errorBanner}>{error}</p>}
+            {item.status === "completed" && item.collector ? (
               <button
                 type="button"
                 className={styles.actionButton}
@@ -204,7 +212,7 @@ export default function SubmissionDetailModal({
               </button>
             ) : null}
 
-            {(item.status === "pending" || item.status === "accepted") && onRequestCancel ? (
+            {item.status !== "completed" && item.status !== "cancelled" && onRequestCancel ? (
               <button
                 type="button"
                 className={`${styles.actionButton} ${styles.cancelButton}`}

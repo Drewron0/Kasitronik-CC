@@ -76,6 +76,7 @@ export default function LocationFields({ value, onChange, disabled, signedIn }: 
     {mapOpen && <MapPicker coordinates={value.coordinates} disabled={disabled} onSelect={selectPoint} />}
     {value.coordinates && <p className={styles.coordinates}>Titik dipilih: {value.coordinates.latitude.toFixed(6)}, {value.coordinates.longitude.toFixed(6)}</p>}
     <label htmlFor="pickupAddress">Alamat lengkap</label>
+    <p className={styles.coordinates}>Alamat ini akan disertakan dalam pesan WhatsApp ke pengepul yang Anda hubungi.</p>
     <textarea id="pickupAddress" value={value.address} minLength={5} maxLength={500} rows={2} required placeholder="Jalan, nomor rumah, kelurahan, kecamatan, kota" onChange={event => onChange({ ...value, address: event.target.value, confirmed: false })} />
     <label htmlFor="pickupInstructions">Patokan / instruksi (opsional)</label>
     <input id="pickupInstructions" value={value.instructions} maxLength={500} placeholder="Contoh: gerbang depan, pagar hijau" onChange={event => onChange({ ...value, instructions: event.target.value, confirmed: false })} />

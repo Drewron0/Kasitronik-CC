@@ -17,6 +17,7 @@ export default function Footer({ showBackToTop = true }: FooterProps) {
         <span>Kasitronik</span>
       </Link>
       <p className={styles.footerCopyright}>© 2026 Kasitronik. Hak cipta dilindungi.</p>
+      <Link href="/pengepul/daftar" className={styles.backLink}>Daftar sebagai pengepul</Link>
       {showBackToTop && (
         <a href="#top" className={styles.backLink}>
           Kembali ke atas

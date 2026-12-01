@@ -5,6 +5,23 @@ import { readFile } from "node:fs/promises";
 const sql = (await readFile(new URL("../supabase/migrations/202611240001_collectors.sql", import.meta.url), "utf8")).toLowerCase();
 const privateTables = ["collectors", "collector_areas", "push_subscriptions", "job_offers", "notification_log", "problem_reports"];
 
+test("recommendation migration extends existing collectors and keeps both tables private", async () => {
+  const migration = (await readFile(new URL("../supabase/migrations/202611300001_collectors_recommend.sql", import.meta.url), "utf8")).toLowerCase();
+  assert.match(migration, /alter table public\.collectors/);
+  assert.doesNotMatch(migration, /create table (if not exists )?public\.collectors/);
+  for (const column of ["address text", "latitude double precision", "longitude double precision", "pickup_available boolean not null default true"]) {
+    assert.ok(migration.includes(column));
+  }
+  assert.match(migration, /alter column active set default false/);
+  assert.match(migration, /alter column access_token_hash drop not null/);
+  assert.match(migration, /create table public\.whatsapp_clicks/);
+  assert.match(migration, /alter table public\.whatsapp_clicks enable row level security/);
+  for (const table of ["collectors", "whatsapp_clicks"]) {
+    assert.ok(migration.includes(`revoke all on public.${table} from anon, authenticated`));
+  }
+  assert.match(migration, /handover_code is null/);
+});
+
 test("owners can no longer update their own submissions freely", () => {
   assert.match(sql, /drop policy if exists "update own submissions"/);
   assert.match(sql, /revoke update \(status\) on public\.item_submissions from authenticated/);

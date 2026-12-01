@@ -105,16 +105,15 @@ test("missing schema or failed upload never inserts a row", async () => {
   }
 });
 
-test("submission stores normalized owner phone, district and a server handover code", async () => {
+test("self-contact submissions store the owner phone and never dispatch or accept a forged handover code", async () => {
   const { calls, run } = setup();
   assert.equal((await run()).status, 200);
   const row = calls.inserts[0];
   assert.equal(row.owner_phone, "6281234567890");
-  assert.equal(row.pickup_district, "Tembalang");
-  assert.equal(row.handover_code, "0427");
+  assert.equal("handover_code" in row, false);
   assert.equal("collector_id" in row, false);
   assert.equal("agreed_price_idr" in row, false);
-  assert.deepEqual(calls.dispatches.map(d => d.submissionId), [id]);
+  assert.deepEqual(calls.dispatches, []);
 });
 
 test("missing owner phone is rejected before any upload", async () => {

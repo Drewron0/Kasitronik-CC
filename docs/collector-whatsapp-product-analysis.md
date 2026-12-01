@@ -54,7 +54,7 @@ Realitas pengepul tradisional di Indonesia memang *"asal ada nilai besi/tembaga/
 5. ***Empty / Partial State* yang Jujur:**
    - Jika di sekitar lokasi warga hanya ada 0-3 pengepul aktif, halaman rekomendasi menampilkan jumlah yang ada apa adanya (tidak memaksakan minimal 5), disertai pesan yang jelas bila hasil masih kosong.
 6. **Ubah & Hapus Data Pengepul via Admin (Jalur Dasar):**
-   - Pengepul yang ingin mengubah atau menghapus data menghubungi admin lewat tombol WhatsApp di `/pengepul/daftar`. Admin memverifikasi kecocokan dengan **nomor lama yang tercatat** sebelum mengubah/menghapus di `/admin/pengepul`.
+   - Admin memverifikasi kepemilikan toko sebelum memperbarui atau menghapus data melalui `/admin/pengepul`.
 7. **Pencatatan Klik WhatsApp (`whatsapp_clicks`):**
    - Karena alur keluar ke aplikasi WhatsApp membuat sistem tidak otomatis tahu hasil negosiasi, setiap klik tombol **Hubungi WhatsApp** dicatat ke tabel kecil (`submission_id`, `collector_id`, `created_at`). Hanya butuh 1 *insert* sederhana (dengan verifikasi kepemilikan di server) dan menghasilkan metrik interaksi konkret untuk laporan/sidang.
 8. **Pengelolaan Ekspektasi & Privasi Warga via Teks Singkat:**

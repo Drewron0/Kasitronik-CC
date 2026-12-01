@@ -5,7 +5,6 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import SubmissionCard from "@/app/dashboard/components/SubmissionCard";
 import CollectorPanel from "@/app/dashboard/components/CollectorPanel";
-import RatingForm from "@/app/dashboard/components/RatingForm";
 import type { SubmissionItem } from "@/app/dashboard/interfaces/submission-item.interface";
 import type { SubmissionStatus } from "@/app/dashboard/interfaces/submission-status.type";
 import type { DebugSubmissionRow } from "../interfaces/debug-submission.interface";
@@ -201,7 +200,6 @@ export default function DebugView() {
               onCancel={() => {}}
             />
             <CollectorPanel item={previewItem} />
-            <RatingForm key={scenario} item={previewItem} />
           </div>
         </section>
       ) : (

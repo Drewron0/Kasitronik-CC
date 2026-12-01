@@ -4,6 +4,8 @@ Gunakan checklist ini secara berurutan untuk menguji seluruh fitur, komponen UI,
 
 > **Catatan Status Fitur:** Bagian A, B, C, D, dan F menguji komponen yang sudah berjalan plus pembaruan Revisi 5 setelah Task 1–6 pada `docs/superpowers/plans/2026-11-30-collector-whatsapp-plan.md` selesai diimplementasikan.
 
+> **QA 1 Desember 2026.** Chrome menguji halaman publik serta alur warga dan admin pada lima lebar layar. Halaman berlogin memakai sesi dan respons Supabase simulasi. Validasi ponsel fisik, akun nyata, OTP, OAuth, dan pengiriman pesan ke pengepul masih terbuka.
+
 ---
 
 ## Persiapan Data Uji (Sebelum Mulai QA)
@@ -23,7 +25,7 @@ Gunakan checklist ini secara berurutan untuk menguji seluruh fitur, komponen UI,
 
 ## A. Halaman Beranda (`/`) & Navigasi Global
 
-- [ ] **Title & Favicon:** Buka `/` -> tab browser menampilkan logo SVG Kasitronik (bukan ikon default Next.js/Vercel) dan judul halaman sesuai.
+- [x] **Title & Favicon:** Buka `/` -> tab browser menampilkan logo SVG Kasitronik (bukan ikon default Next.js/Vercel) dan judul halaman sesuai.
 - [ ] **Header & Navigasi (Tamu / Belum Login):**
   - [ ] Klik logo `Kasitronik` (`BrandLink`) -> kembali ke `/`.
   - [ ] Di desktop, klik `Cara kerja` -> menggulir halus ke `#alur`.
@@ -32,12 +34,12 @@ Gunakan checklist ini secara berurutan untuk menguji seluruh fitur, komponen UI,
 - [ ] **Hero Section (`HeroSection`):**
   - [ ] Galeri foto latar belakang tampil mulus tanpa kotak kosong atau gambar pecah.
   - [ ] Klik tombol `Lihat cara kerja` -> mengarah ke `#alur`.
-  - [ ] Klik tombol utama (`HeroReportButton`) saat **belum login** -> diarahkan ke `/register?redirectTo=/reports/new`.
+  - [x] Klik tombol utama (`HeroReportButton`) saat **belum login** -> diarahkan ke `/register?redirectTo=/reports/new`.
   - [ ] Klik tombol utama saat **sudah login** -> langsung masuk ke `/reports/new`.
 - [ ] **Panduan Perangkat (`GuideSection`):**
-  - [ ] Tampil 3 kategori (`01 Ponsel & tablet`, `02 Komputer & laptop`, `03 Kabel & periferal`) dengan tata letak rapi.
+  - [x] Tampil 3 kategori (`01 Ponsel & tablet`, `02 Komputer & laptop`, `03 Kabel & periferal`) dengan tata letak rapi.
 - [ ] **Alur Proses (`WorkflowSection`):**
-  - [ ] Tampil 4 langkah (`01`–`04`) yang mencerminkan alur rekomendasi pengepul terdekat dan WhatsApp (bukan alur lama validasi admin sebelum diteruskan).
+  - [x] Tampil 4 langkah (`01`–`04`) yang mencerminkan alur rekomendasi pengepul terdekat dan WhatsApp (bukan alur lama validasi admin sebelum diteruskan).
 - [ ] **Accordion Persiapan (`PreparationSection`):**
   - [ ] Item pertama (`Foto kondisi perangkat`) terbuka secara default.
   - [ ] Klik setiap item (`Catat jumlah dan tipe`, `Tentukan titik temu`, `Amankan data pribadi`) -> terbuka dan tertutup dengan benar; atribut `aria-expanded` berubah sesuai status.
@@ -77,7 +79,7 @@ Gunakan checklist ini secara berurutan untuk menguji seluruh fitur, komponen UI,
 
 - [ ] **Akses Tanpa Login:** Buka `/pengepul/daftar` tanpa login -> form dapat dibuka dan diisi oleh pengepul.
 - [ ] **Validasi Input & Error Per Kolom:**
-  - [ ] Submit saat kosong -> error muncul tepat di bawah masing-masing kolom wajib (Nama Toko, Nomor WA, Lokasi/Alamat).
+  - [x] Submit saat kosong -> error muncul tepat di bawah masing-masing kolom wajib (Nama Toko, Nomor WA, Lokasi/Alamat).
   - [ ] Masukkan nomor WA invalid (misal `12345`, `0215551234` telepon rumah, atau huruf) -> ditolak dengan pesan error di bawah kolom nomor WA.
   - [ ] Uji berbagai format nomor seluler Indonesia yang valid (`0812-3456-7890`, `+62 812 3456 7890`, `6281234567890`, `81234567890`) -> semuanya ternormalisasi menjadi `628...`.
 - [ ] **Peta & Layanan Jemput:**
@@ -88,15 +90,13 @@ Gunakan checklist ini secara berurutan untuk menguji seluruh fitur, komponen UI,
   - [ ] Pastikan pengepul baru tersebut **BELUM muncul** di hasil rekomendasi warga sebelum diaktifkan admin.
 - [ ] **Edge Case Duplikat Nomor:**
   - [ ] Daftar lagi menggunakan nomor WA yang sama -> muncul pesan ramah di bawah kolom nomor WA (*"Nomor WhatsApp ini sudah terdaftar."*), bukan halaman error 500.
-- [ ] **Tautan Ubah/Hapus Data:**
-  - [ ] Klik tautan *"Ingin ubah atau hapus data toko yang sudah terdaftar? Hubungi Admin via WhatsApp"* -> membuka `wa.me` admin dengan format pesan otomatis.
 
 ---
 
 ## D. Pelaporan Warga (`/reports/new`) & Rekomendasi Pengepul (`/reports/[id]/rekomendasi`)
 
 ### 1. Pengajuan Laporan (`/reports/new`)
-- [ ] **Auth Guard:** Buka `/reports/new` saat belum login -> otomatis diarahkan ke `/login?redirectTo=/reports/new`.
+- [x] **Auth Guard:** Buka `/reports/new` saat belum login -> otomatis diarahkan ke `/login?redirectTo=/reports/new`.
 - [ ] **Upload & Validasi Foto:**
   - [ ] Unggah file `.pdf`/`.txt` -> ditolak dengan pesan jelas.
   - [ ] Unggah gambar `> 5 MB` -> ditolak dengan pesan jelas.
@@ -142,7 +142,7 @@ Gunakan checklist ini secara berurutan untuk menguji seluruh fitur, komponen UI,
 
 ## E. Dashboard Warga (`/dashboard`)
 
-- [ ] **Auth Guard:** Buka `/dashboard` tanpa login -> diarahkan ke `/login?redirectTo=/dashboard`.
+- [x] **Auth Guard:** Buka `/dashboard` tanpa login -> diarahkan ke `/login?redirectTo=/dashboard`.
 - [ ] **Filter, Pencarian, & Refresh:**
   - [ ] Tab `Semua`, `Berjalan`, `Selesai`, `Dibatalkan` menyaring kartu dengan jumlah (*counter*) yang akurat.
   - [ ] Kolom pencarian menyaring laporan berdasarkan nama barang/detail.
@@ -169,7 +169,7 @@ Gunakan checklist ini secara berurutan untuk menguji seluruh fitur, komponen UI,
   - [ ] Admin mengklik aktifkan -> status berubah menjadi `active = true`, dan pengepul langsung muncul di `/reports/[id]/rekomendasi` untuk warga di sekitarnya.
   - [ ] Admin menonaktifkan pengepul -> pengepul langsung hilang dari rekomendasi warga.
 - [ ] **Edit / Hapus Data Atas Permintaan Pengepul:**
-  - [ ] Admin dapat memperbarui atau menghapus data pengepul bermasalah/fiktif atau yang meminta penghapusan lewat WhatsApp admin.
+  - [ ] Admin dapat memperbarui atau menghapus data pengepul setelah memverifikasi permintaan pemilik toko.
 
 ---
 
@@ -179,7 +179,7 @@ Gunakan checklist ini secara berurutan untuk menguji seluruh fitur, komponen UI,
 - [ ] **Isolasi Data Warga:**
   - [ ] Login sebagai **Warga B**, lalu buka langsung URL `/reports/<id_milik_Warga_A>/rekomendasi` -> **harus ditolak (`403` / `404`)**.
 - [ ] **Otorisasi Endpoint Klik WhatsApp (`POST /api/reports/[id]/whatsapp-click`):**
-  - [ ] Panggil tanpa sesi login -> **harus `401`**.
+  - [x] Panggil tanpa sesi login -> **harus `401`**.
   - [ ] Panggil dengan sesi **Warga B** untuk `submission_id` milik **Warga A** -> **harus `403` / `404`**.
   - [ ] Panggil dengan `collector_id` acak atau pengepul yang `active = false` -> **harus ditolak (`400` / `404`)** dan tidak masuk ke `whatsapp_clicks`.
 
@@ -188,14 +188,14 @@ Gunakan checklist ini secara berurutan untuk menguji seluruh fitur, komponen UI,
 ## H. Responsivitas & Kepatuhan UI (`AGENTS.md`)
 
 Uji seluruh halaman utama (`/`, `/login`, `/register`, `/pengepul/daftar`, `/reports/new`, `/reports/[id]/rekomendasi`, `/dashboard`, `/admin/pengepul`) pada 5 lebar layar berikut:
-- [ ] **320px** (ponsel kecil)
-- [ ] **390px** (ponsel standar)
-- [ ] **768px** (tablet)
-- [ ] **1024px** (laptop kecil)
-- [ ] **1440px** (desktop lebar)
+- [x] **320px** (ponsel kecil)
+- [x] **390px** (ponsel standar)
+- [x] **768px** (tablet)
+- [x] **1024px** (laptop kecil)
+- [x] **1440px** (desktop lebar)
 
 Pastikan di kelima lebar layar tersebut:
-- [ ] Tidak ada *horizontal scroll* (scroll ke samping).
+- [x] Tidak ada *horizontal scroll* (scroll ke samping).
 - [ ] Tidak ada teks atau tombol yang terpotong, tumpang tindih, atau tertutup header/footer.
 - [ ] Pada layar ponsel (320px & 390px), tata letak menjadi 1 kolom dan tombol aksi utama lebar penuh (*full width*) dengan area sentuh minimal `44x44px`.
 - [ ] Tidak ada emoji atau simbol aneh di seluruh antarmuka (kecuali `©` di footer).

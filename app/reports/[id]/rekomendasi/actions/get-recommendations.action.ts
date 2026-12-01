@@ -1,0 +1,57 @@
+import "server-only";
+import { notFound, redirect } from "next/navigation";
+import { getServerSession } from "@/lib/auth/server-session";
+import { getAdminClient } from "@/lib/supabase-admin";
+import { isCoordinates } from "@/app/location/location";
+import { signedPhotoUrl } from "@/app/collector/photo";
+import { rankCollectors } from "@/lib/collector/recommend";
+import { MAX_SEARCH_RADIUS_KM } from "@/lib/collector/rules";
+import { buildWhatsappOfferMessage, buildWhatsappUrl } from "@/lib/collector/whatsapp";
+import type { ItemDetails } from "@/app/reports/interfaces/item-details.interface";
+
+async function nearbyCollectors(latitude: number) {
+  const admin = getAdminClient();
+  // A degree of latitude spans more than 110 km. Narrow the rows before Haversine ranking.
+  const span = MAX_SEARCH_RADIUS_KM / 110;
+  const query = () => admin.from("collectors")
+    .select("id,name,phone,address,latitude,longitude,pickup_available,active")
+    .eq("active", true).gte("latitude", latitude - span).lte("latitude", latitude + span)
+    .not("longitude", "is", null).order("id");
+  const pageSize = 250;
+  const rows = [];
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await query().range(offset, offset + pageSize - 1);
+    if (error) throw error;
+    rows.push(...data);
+    if (data.length < pageSize) return rows;
+  }
+}
+
+export async function getRecommendations(id: string) {
+  const { client, user } = await getServerSession();
+  if (!user) redirect("/login?redirectTo=" + encodeURIComponent(`/reports/${id}/rekomendasi`));
+  const { data: row, error } = await client.from("item_submissions")
+    .select("id,item_name,category,condition,brand_model,quantity,weight_kind,weight_kg,weight_min_kg,weight_max_kg,notes,pickup_latitude,pickup_longitude,pickup_address,pickup_instructions,photo_path")
+    .eq("id", id).eq("owner_id", user.id).maybeSingle();
+  if (error && error.code !== "22P02") return { unavailable: true } as const;
+  if (!row) notFound();
+  const coordinates = { latitude: row.pickup_latitude, longitude: row.pickup_longitude };
+  const details: ItemDetails = {
+    itemName: row.item_name, category: row.category, condition: row.condition, brandModel: row.brand_model ?? "",
+    quantity: String(row.quantity), notes: row.notes ?? "", weightKind: row.weight_kind,
+    weightKg: String(row.weight_kg ?? ""), weightMinKg: String(row.weight_min_kg ?? ""), weightMaxKg: String(row.weight_max_kg ?? ""),
+  };
+  const location = { coordinates, address: row.pickup_address ?? "", instructions: row.pickup_instructions ?? "" };
+  if (!isCoordinates(coordinates)) return { details, missingLocation: true, cards: [] } as const;
+  try {
+    const shops = rankCollectors(await nearbyCollectors(coordinates.latitude), coordinates);
+    const photoUrl = shops.length ? await signedPhotoUrl(row.photo_path, 7 * 24 * 60 * 60) : null;
+    const cards = shops.map(shop => ({
+      id: shop.id, name: shop.name, address: shop.address, distanceKm: shop.distanceKm, pickupAvailable: shop.pickup_available,
+      waUrl: buildWhatsappUrl(shop.phone, buildWhatsappOfferMessage({ name: shop.name, details, location, photoUrl, pickupAvailable: shop.pickup_available })),
+    }));
+    return { details, missingLocation: false, cards } as const;
+  } catch {
+    return { unavailable: true } as const;
+  }
+}

@@ -106,7 +106,7 @@ export function createSupabaseCollectorStore(db: SupabaseClient): CollectorStore
       return data ? toSubmission(data) : null;
     },
     async listPending() {
-      return (check(await db.from("item_submissions").select("*").eq("status", "pending").order("created_at")) ?? []).map(toSubmission);
+      return (check(await db.from("item_submissions").select("*").eq("status", "pending").not("handover_code", "is", null).order("created_at")) ?? []).map(toSubmission);
     },
     async listHeldBy(collectorId) {
       return (check(await db.from("item_submissions").select("*").eq("status", "accepted").eq("collector_id", collectorId).order("claimed_at")) ?? []).map(toSubmission);

@@ -6,7 +6,7 @@ import styles from "./dashboard.module.css";
 
 export const metadata: Metadata = {
   title: "Dashboard Saya",
-  description: "Pantau status verifikasi, penjemputan, dan riwayat laporan barang elektronik bekas Anda di Kasitronik.",
+  description: "Kelola laporan barang elektronik dan hubungi kembali pengepul di sekitar Anda.",
 };
 
 export default function DashboardPage() {

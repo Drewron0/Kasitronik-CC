@@ -21,6 +21,8 @@
 - Teks UI dan template WhatsApp dalam Bahasa Indonesia.
 - Setiap task diakhiri `pnpm test`, `pnpm lint`, dan `pnpm exec tsc --noEmit` yang bersih.
 
+> **Pelaksanaan 1 Desember 2026.** Implementasi enam task dan pengujian lokal tersedia. Migrasi serta insert percobaan lulus di PostgreSQL lokal. Penerapan Supabase, QA dengan akun nyata, dan validasi lapangan menunggu akses atau partisipan.
+
 ---
 
 ### Task 1: Logika domain murni (Nomor WA, Haversine, Ranking Terdekat <= 25 km, & Template WhatsApp)
@@ -42,8 +44,8 @@
   - Perhitungan jarak Haversine antar dua koordinat, filter radius `<= 25 km`, dan pengurutan rekomendasi murni dari jarak terdekat.
   - Pembentukan pesan WhatsApp: field opsional (`brandModel`, `notes`, `instructions`, `weightKind === "unknown"`) tidak memunculkan baris kosong/`undefined`; URL foto dan link Google Maps tercantum; teks bebas emoji/non-ASCII.
 - [ ] **Step 2: Run** `pnpm test` dan pastikan gagal sebelum implementasi.
-- [ ] **Step 3: Implement** file domain murni di `lib/collector/`.
-- [ ] **Step 4: Run** `pnpm test && pnpm exec tsc --noEmit`. Expected: PASS.
+- [x] **Step 3: Implement** file domain murni di `lib/collector/`.
+- [x] **Step 4: Run** `pnpm test && pnpm exec tsc --noEmit`. Expected: PASS.
 
 ---
 
@@ -64,9 +66,9 @@
   - `whatsapp_clicks`: enable RLS, insert hanya lewat server setelah verifikasi sesi, kepemilikan `submission_id`, dan `collector_id` aktif.
 
 - [ ] **Step 1: Write failing test** `tests/migration-collectors.test.mjs` untuk memverifikasi SQL migrasi memakai `alter table public.collectors` (bukan `create table` ulang), menambahkan `address`, `latitude`, `longitude`, `pickup_available`, `active set default false`, `access_token_hash drop not null`, dan membuat `whatsapp_clicks`.
-- [ ] **Step 2: Write migration** dalam satu blok `begin; ... commit;`.
+- [x] **Step 2: Write migration** dalam satu blok `begin; ... commit;`.
 - [ ] **Step 3: Apply migration** ke Supabase development dan jalankan **insert percobaan** dari server/SQL dengan kolom minimal pendaftaran sederhana (`name`, `phone`, `address`, `latitude`, `longitude`, `pickup_available`) untuk memastikan tidak ada kolom lama `not null` yang bentrok sebelum lanjut ke Task 3.
-- [ ] **Step 4: Run** `pnpm test`. Expected: PASS.
+- [x] **Step 4: Run** `pnpm test`. Expected: PASS.
 
 ---
 
@@ -88,12 +90,12 @@
   4. **Layanan Penjemputan** (checkbox: `Bersedia menjemput barang ke lokasi warga`, `pickup_available`)
 - Validasi error muncul di bawah masing-masing kolom sesuai `AGENTS.md`.
 - Data disimpan dengan `active = false`. Setelah berhasil submit, tampilkan konfirmasi bahwa pendaftaran diterima dan **sedang menunggu verifikasi singkat dari admin** via WhatsApp sebelum tampil di daftar warga.
-- Tambahkan tautan bantuan di bagian bawah form: *"Ingin ubah atau hapus data toko yang sudah terdaftar? Hubungi Admin via WhatsApp"* (mengarah ke `wa.me` admin dengan format pesan otomatis).
+- Nomor WhatsApp yang ditampilkan pada rekomendasi adalah nomor toko yang dipilih warga.
 - *(Opsional jika waktu memungkinkan)*: Tambahkan `manage_token_hash` di Task 2 dan halaman `/pengepul/kelola/[token]` (dengan `robots: { index: false, follow: false }` dan `Referrer-Policy: no-referrer`) untuk ubah/hapus mandiri.
 
 - [ ] **Step 1: Write failing tests** untuk validasi, normalisasi nomor, dan penyimpanan `active = false` + `pickup_available`.
-- [ ] **Step 2: Implement** server action, interface, dan komponen form dengan gaya visual Kasitronik (`page.module.css` / `login.module.css`).
-- [ ] **Step 3: Run** `pnpm test && pnpm lint && pnpm exec tsc --noEmit`. Expected: PASS.
+- [x] **Step 2: Implement** server action, interface, dan komponen form dengan gaya visual Kasitronik (`page.module.css` / `login.module.css`).
+- [x] **Step 3: Run** `pnpm test && pnpm lint && pnpm exec tsc --noEmit`. Expected: PASS.
 
 ---
 
@@ -127,8 +129,8 @@
 - **Empty / Partial State Jujur:** Jika pengepul terdekat hanya ada 0-3 toko di radius 25 km, tampilkan jumlah yang ada apa adanya (tanpa memaksa 5), dan bila 0 tampilkan informasi belum ada pengepul terdaftar di radius 25 km beserta tombol ajakan mendaftarkan pengepul lokal (`/pengepul/daftar`).
 
 - [ ] **Step 1: Write failing tests** untuk action rekomendasi (termasuk kasus 0, 2, dan >10 pengepul), pembuatan *signed URL*, dan pembentukan link `wa.me`.
-- [ ] **Step 2: Implement** alur redirect pasca-submit dan halaman rekomendasi (cek responsivitas 320px, 390px, 768px, 1024px, 1440px).
-- [ ] **Step 3: Run** `pnpm test && pnpm lint && pnpm exec tsc --noEmit`. Expected: PASS.
+- [x] **Step 2: Implement** alur redirect pasca-submit dan halaman rekomendasi (cek responsivitas 320px, 390px, 768px, 1024px, 1440px).
+- [x] **Step 3: Run** `pnpm test && pnpm lint && pnpm exec tsc --noEmit`. Expected: PASS.
 
 ---
 
@@ -144,9 +146,9 @@
 - Di dashboard warga, tambahkan tombol untuk melihat kembali halaman rekomendasi (`/reports/[id]/rekomendasi`) jika warga ingin menghubungi pengepul lain.
 - Sederhanakan status laporan agar warga dapat menandai laporan sebagai **Selesai** (`completed`) atau **Batalkan** (`cancelled`), tanpa form rating.
 
-- [ ] **Step 1: Update tests** di `tests/dashboard.test.mjs` tanpa skenario rating.
-- [ ] **Step 2: Implement** pembaruan UI modal dan pembersihan kode rating di dashboard.
-- [ ] **Step 3: Run** `pnpm test && pnpm lint && pnpm exec tsc --noEmit`. Expected: PASS.
+- [x] **Step 1: Update tests** di `tests/dashboard.test.mjs` tanpa skenario rating.
+- [x] **Step 2: Implement** pembaruan UI modal dan pembersihan kode rating di dashboard.
+- [x] **Step 3: Run** `pnpm test && pnpm lint && pnpm exec tsc --noEmit`. Expected: PASS.
 
 ---
 
@@ -166,6 +168,6 @@
   - Seed secara manual 8-10 pengepul nyata di satu area target (misal Surabaya) **dengan persetujuan mereka sebelumnya** agar mereka mengenal nama "Kasitronik" dan tidak menganggap pesan pertama sebagai spam/penipuan.
   - Uji coba kirim pesan template Kasitronik ke 2-3 pengepul nyata dan catat respons mereka, ditambah data klik dari tabel `whatsapp_clicks`, sebagai bukti empiris untuk laporan/sidang.
 
-- [ ] **Step 1: Update admin tests** agar sesuai dengan skema pengepul terbaru (`pickup_available`, default `active = false`).
-- [ ] **Step 2: Implement** penyederhanaan admin dan komponen placeholder `AdBanner`.
-- [ ] **Step 3: Run** `pnpm test && pnpm lint && pnpm exec tsc --noEmit && pnpm build`. Expected: PASS.
+- [x] **Step 1: Update admin tests** agar sesuai dengan skema pengepul terbaru (`pickup_available`, default `active = false`).
+- [x] **Step 2: Implement** penyederhanaan admin dan komponen placeholder `AdBanner`.
+- [x] **Step 3: Run** `pnpm test && pnpm lint && pnpm exec tsc --noEmit && pnpm build`. Expected: PASS.

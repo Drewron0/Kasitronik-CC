@@ -2,6 +2,17 @@ import type { CollectorContext } from "../interfaces/collector-context.interface
 import { adminAlertEmail, cancelledPush } from "../../notifications/messages.ts";
 import { notifyAdmin, notifyCollector, safely } from "./notify.ts";
 
+export async function completeByOwner(ctx: CollectorContext, ownerId: string, submissionId: string) {
+  const sub = await ctx.store.getSubmission(submissionId);
+  if (!sub || sub.ownerId !== ownerId) return { kind: "not_found" } as const;
+  if (sub.status === "completed") return { kind: "completed" } as const;
+  if (sub.status === "cancelled") return { kind: "conflict" } as const;
+  const updated = await ctx.store.updateSubmissionIf(submissionId, { status: sub.status, collectorId: sub.collectorId }, {
+    status: "completed", completed_at: ctx.now.toISOString(),
+  });
+  return { kind: updated ? "completed" : "conflict" } as const;
+}
+
 export const PROBLEM_MIN = 10;
 export const PROBLEM_MAX = 1000;
 
@@ -10,7 +21,7 @@ export async function cancelByOwner(ctx: CollectorContext, ownerId: string, subm
   const { store } = ctx;
   const sub = await store.getSubmission(submissionId);
   if (!sub || sub.ownerId !== ownerId) return { kind: "not_found" };
-  if (sub.status !== "pending" && sub.status !== "accepted") return { kind: "conflict" };
+  if (sub.status !== "pending" && sub.status !== "accepted" && sub.status !== "picked_up") return { kind: "conflict" };
 
   const cancelled = await store.updateSubmissionIf(submissionId, { status: sub.status, collectorId: sub.collectorId }, { status: "cancelled" });
   if (!cancelled) return { kind: "conflict" };

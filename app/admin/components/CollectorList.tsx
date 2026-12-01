@@ -1,33 +1,28 @@
 "use client";
 
 import { useState } from "react";
-import { formatPhoneDisplay, formatRating } from "@/lib/notifications/format";
+import { formatPhoneDisplay } from "@/lib/notifications/format";
 import { adminRequest } from "../actions/admin-request";
 import type { CollectorListProps } from "../interfaces/collector-list-props.interface";
-import CopyLinkButton from "./CopyLinkButton";
+import type { CollectorRecord } from "../interfaces/collector-record.interface";
+import CollectorEditor from "./CollectorEditor";
 import styles from "../admin.module.css";
 
 export default function CollectorList({ collectors, onChanged }: CollectorListProps) {
-  const [busyId, setBusyId] = useState<string | null>(null);
-  const [links, setLinks] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const [editingId, setEditingId] = useState("");
   const [error, setError] = useState("");
-
-  async function patch(id: string, body: Record<string, unknown>) {
+  async function change(collector: CollectorRecord, remove: boolean) {
+    if (remove && !window.confirm(`Hapus data toko ${collector.name} dari Kasitronik?`)) return;
+    setBusy(true);
     setError("");
-    setBusyId(id);
-    const result = await adminRequest<{ link?: string }>(`/api/admin/collectors/${encodeURIComponent(id)}`, "PATCH", body);
-    setBusyId(null);
-    if (!result.ok) {
-      setError(result.error);
-      return;
-    }
-    const link = result.data.link;
-    if (link) setLinks(current => ({ ...current, [id]: link }));
-    onChanged();
+    const result = await adminRequest(`/api/admin/collectors/${collector.id}`, remove ? "DELETE" : "PATCH",
+      remove ? undefined : { active: !collector.active });
+    if (result.ok) await onChanged();
+    else setError(result.error);
+    setBusy(false);
   }
-
-  if (!collectors.length) return <p className={styles.muted}>Belum ada pengepul.</p>;
-
+  if (!collectors.length) return <p className={styles.muted}>Belum ada pengepul terdaftar.</p>;
   return (
     <>
       {error && <p className={styles.fieldError} role="alert">{error}</p>}
@@ -35,23 +30,21 @@ export default function CollectorList({ collectors, onChanged }: CollectorListPr
         {collectors.map(c => (
           <li key={c.id} className={styles.row}>
             <div className={styles.rowMain}>
-              <span className={styles.rowTitle}>{c.name}</span>
-              <span className={styles.muted}>
-                {formatPhoneDisplay(c.phone)} - {c.areas.length} wilayah - {formatRating(c.rating)} - {c.completedJobs} selesai
-              </span>
-              <span className={c.pushEnabled ? styles.badge : styles.badgeWarn}>
-                {!c.active ? "Nonaktif" : c.paused ? "Dijeda" : c.pushEnabled ? "Notifikasi aktif" : "Notifikasi belum aktif"}
-              </span>
+              <span className={c.active ? styles.badge : styles.badgeWarn}>{c.active ? "Aktif" : "Nonaktif"}</span>
+              <strong className={styles.rowTitle}>{c.name}</strong>
+              <a className={styles.contact} href={`https://wa.me/${c.phone}`} target="_blank" rel="noopener noreferrer">{formatPhoneDisplay(c.phone)}</a>
+              <span className={styles.muted}>{c.address || "Alamat belum diisi"}</span>
+              <span className={styles.muted}>{c.pickup_available ? "Bisa jemput" : "Antar ke toko"}</span>
             </div>
-            <div className={styles.rowActions}>
-              <button type="button" className={styles.secondaryButton} disabled={busyId === c.id} onClick={() => patch(c.id, { resetLink: true })}>
-                Buat link baru
-              </button>
-              <button type="button" className={styles.textButton} disabled={busyId === c.id} onClick={() => patch(c.id, { active: !c.active })}>
-                {c.active ? "Nonaktifkan" : "Aktifkan"}
-              </button>
-            </div>
-            {links[c.id] && <CopyLinkButton link={links[c.id]} />}
+            {editingId === c.id ? (
+              <CollectorEditor collector={c} onClose={() => setEditingId("")} onChanged={onChanged} />
+            ) : (
+              <div className={styles.rowActions}>
+                <button className={styles.primaryButton} disabled={busy} onClick={() => change(c, false)}>{c.active ? "Nonaktifkan toko" : "Aktifkan toko"}</button>
+                <button className={styles.secondaryButton} disabled={busy} onClick={() => setEditingId(c.id)}>Ubah data</button>
+                <button className={styles.dangerButton} disabled={busy} onClick={() => change(c, true)}>Hapus toko</button>
+              </div>
+            )}
           </li>
         ))}
       </ul>

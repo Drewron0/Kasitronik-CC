@@ -1,4 +1,6 @@
 export const WAVE_SIZE = 3;
+export const RECOMMENDATION_MAX = 10;
+export const MAX_SEARCH_RADIUS_KM = 25;
 export const WAVE_INTERVAL_MINUTES = 30;
 export const MAX_WAVES = 3;
 export const RADIUS_MIN_KM = 1;

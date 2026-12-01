@@ -1,6 +1,6 @@
 # Kasitronik
 
-Kasitronik adalah web untuk melaporkan barang elektronik bekas agar dapat ditinjau dan diproses untuk penjemputan. Warga dapat mengirim foto, detail barang, serta lokasi; admin meninjau laporan sebelum menentukan apakah laporan diterima atau ditolak.
+Warga memakai Kasitronik untuk menawarkan elektronik bekas ke pengepul terdekat. Warga memilih toko dan menghubunginya lewat WhatsApp untuk menyepakati penjemputan atau pengantaran.
 
 ## Tech Stack
 
@@ -25,7 +25,7 @@ Kasitronik adalah web untuk melaporkan barang elektronik bekas agar dapat ditinj
 - Verifikasi email menggunakan kode OTP atau tautan konfirmasi.
 - Masuk dengan Google OAuth setelah provider Google dikonfigurasi di Supabase.
 - Pesan yang jelas untuk email yang telah terdaftar.
-- Pengguna biasa hanya dapat membaca laporan miliknya sendiri dan membatalkan laporan yang masih pending.
+- Warga mengakses dan memperbarui status laporan miliknya sendiri.
 
 ### Laporan e-waste
 
@@ -47,15 +47,14 @@ Kasitronik adalah web untuk melaporkan barang elektronik bekas agar dapat ditinj
 - Riwayat laporan pribadi dengan filter dan pencarian.
 - Status proses laporan.
 - Detail laporan serta alasan penolakan jika laporan ditolak.
-- Pembatalan laporan yang masih pending.
+- Akses kembali ke rekomendasi, penyelesaian laporan, dan pembatalan laporan berjalan.
 
 
-## Yang Belum Dibuat / Rencana Pengembangan
+## Rekomendasi dan moderasi
 
 - Halaman rekomendasi pengepul terdekat (`<= 25 km`) beserta tombol WhatsApp autofill.
 - Pencatatan klik kontak WhatsApp (`whatsapp_clicks`) untuk metrik interaksi.
 - Pendaftaran pengepul mandiri (`/pengepul/daftar`) dengan aktivasi moderasi admin.
-- Harga otomatis, rating pengepul, atau optimasi rute penjemputan (pengembangan lanjutan).
 
 
 ## Alur Pengepul

@@ -1,0 +1,16 @@
+.main { width: min(1200px, calc(100% - 48px)); margin-inline: auto; padding-block: 48px; overflow-wrap: anywhere; }
+.main h1 { margin: 0 0 16px; font-size: clamp(32px, 5vw, 56px); line-height: 1.1; font-weight: 600; letter-spacing: -.045em; }
+.main p { color: var(--muted); line-height: 1.6; }
+.main .summary { color: var(--green); font-size: 20px; font-weight: 600; margin-bottom: 24px; }
+.list { display: flex; flex-direction: column; gap: 12px; list-style: none; padding: 0; margin: 24px 0 0; }
+.card, .empty { border: 1px solid var(--border); background: var(--surface); border-radius: 16px; padding: 24px; }
+.card { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.card h2 { margin: 8px 0 4px; font-size: 22px; font-weight: 600; }
+.card a { flex-shrink: 0; }
+.empty p { margin-bottom: 16px; }
+.back { display: inline-flex; min-height: 44px; align-items: center; margin-top: 16px; color: var(--green); text-decoration: underline; }
+@media (max-width: 640px) {
+  .main { width: calc(100% - 24px); padding-block: 32px; }
+  .card { flex-direction: column; align-items: stretch; gap: 16px; }
+  .empty a { width: 100%; }
+}

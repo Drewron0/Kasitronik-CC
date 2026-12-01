@@ -1,0 +1,43 @@
+.content {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 64px;
+  width: min(1200px, calc(100% - 48px));
+  margin-inline: auto;
+  padding-block: 64px;
+  flex: 1;
+}
+.card {
+  width: min(100%, 600px);
+  padding: 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.fields { min-width: 0; margin: 0; padding: 0; border: 0; }
+.heading { margin-bottom: 24px; font-size: 24px; font-weight: 600; letter-spacing: -0.04em; }
+.location { display: flex; flex-direction: column; gap: 8px; }
+.location > p:first-child { font-size: 14px; font-weight: 600; }
+.coordinates { display: flex; gap: 16px; }
+.coordinates > div { min-width: 0; flex: 1; margin-bottom: 0; }
+.manual summary {
+  min-height: 44px;
+  padding-block: 12px;
+  color: var(--green);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+.check { display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 8px 0 16px; }
+.check input { width: 20px; height: 20px; flex: none; accent-color: var(--green); }
+.error { margin: 8px 0; color: var(--destructive); font-size: 14px; }
+@media (max-width: 850px) {
+  .content { flex-direction: column; gap: 24px; padding-block: 32px; }
+  .card { width: 100%; }
+}
+@media (max-width: 640px) {
+  .content { width: calc(100% - 24px); }
+  .card { padding: 16px; }
+  .coordinates { flex-direction: column; }
+}

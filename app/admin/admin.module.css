@@ -266,3 +266,14 @@
     align-self: stretch;
   }
 }
+
+
+.editor { display: flex; flex-direction: column; gap: 16px; flex-basis: 100%; }
+.contact { display: inline-flex; align-items: center; min-height: 44px; color: var(--green); }
+.dangerButton { min-height: 44px; padding: 8px; font: inherit; color: var(--destructive); border: 0; background: transparent; cursor: pointer; }
+.list .row { background: var(--surface); }
+.rowMain { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .row, .rowActions { flex-direction: column; align-items: stretch; }
+  .rowActions { width: 100%; }
+}

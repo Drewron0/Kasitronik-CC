@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import Image from "next/image";
 import type { SubmissionItem } from "../interfaces/submission-item.interface";
 import { escapeHtml } from "../utils/escape-html";
-import { formatPriceLabel } from "../rating";
+import { formatPriceLabel } from "../utils/price-label";
 import {
   formatCategory,
   formatCondition,

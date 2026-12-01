@@ -10,7 +10,6 @@ export default function WorkflowSection() {
       <div className={styles.sectionHeading}>
         <p className={styles.eyebrow}>ALUR PROSES</p>
         <h2 id="workflow-title">Dari laporan hingga serah terima</h2>
-        <p>Langkah transparan dari penyerahan hingga pemrosesan.</p>
       </div>
 
       <ol className={styles.steps}>
@@ -32,7 +31,7 @@ export default function WorkflowSection() {
         <li>
           <span className={styles.stepNumber}>04</span>
           <h3>Konfirmasi selesai</h3>
-          <p>Status diperbarui setelah barang berhasil diserahterimakan.</p>
+          <p>Setelah barang diserahkan, tandai laporan selesai di dashboard Anda.</p>
         </li>
       </ol>
     </section>

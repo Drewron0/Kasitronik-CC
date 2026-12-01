@@ -1,11 +1,7 @@
-import type { SubmissionStatus } from "@/app/dashboard/interfaces/submission-status.type";
+import type { DebugStatus } from "../status";
 
 export interface DebugSubmissionRow {
   id: string;
   item_name: string;
-  status: SubmissionStatus;
-  handover_code: string | null;
-  collector_id: string | null;
-  collector_rating: number | null;
-  created_at: string;
+  status: DebugStatus;
 }

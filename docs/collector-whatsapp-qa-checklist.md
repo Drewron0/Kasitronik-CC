@@ -1,5 +1,19 @@
 # Panduan QA Alur Lengkap — Kasitronik (Revisi 5)
 
+## Uji langsung di website produksi
+
+| Langkah | Yang dilakukan | Hasil yang diperiksa |
+| --- | --- | --- |
+| 1. Pratinjau | Buka [Debug](https://kasitronik.ourprojects.my.id/debug). Pilih **Berjalan**, **Selesai**, lalu **Dibatalkan** di bagian Pratinjau status. | Indikator status berubah. Pilihan ini hanya berlaku di layar. |
+| 2. Daftar toko | Di [Daftar pengepul](https://kasitronik.ourprojects.my.id/pengepul/daftar), gunakan nomor milikmu atau toko yang setuju diuji. Isi lokasi dan layanan jemput. | Muncul konfirmasi menunggu verifikasi. |
+| 3. Kirim laporan | Masuk sebagai warga. Di [Kirim laporan](https://kasitronik.ourprojects.my.id/reports/new), unggah foto barang uji, lengkapi detail, lalu pilih titik dalam 25 km dari toko tadi. | Halaman rekomendasi terbuka. Toko yang baru didaftarkan masih tersembunyi. |
+| 4. Aktifkan toko | Dengan akun admin di browser terpisah, buka [Kelola pengepul](https://kasitronik.ourprojects.my.id/admin/pengepul). Cocokkan toko dan pilih **Aktifkan toko**. Muat ulang rekomendasi warga. | Toko tampil dengan jarak dan layanan yang sesuai. |
+| 5. Cek WhatsApp | Di ponsel, tekan **Hubungi WhatsApp**. Periksa nomor tujuan, detail barang, pin lokasi, dan tautan foto dalam draf. | Draf terbuka untuk toko yang dipilih. Kirim hanya jika pemilik nomor setuju. |
+| 6. Selesaikan laporan | Di [Dashboard](https://kasitronik.ourprojects.my.id/dashboard), buka detail laporan lalu pilih **Tandai selesai**. | Laporan berpindah ke filter **Selesai**. Uji **Batalkan laporan** pada laporan kedua. |
+| 7. Ulangi perubahan status | Masuk sebagai admin. Buat laporan baru dengan nama barang **QA Monitor**, lalu di [Debug](https://kasitronik.ourprojects.my.id/debug) pilih **Muat laporan uji**. Ubah status pada baris **QA Monitor**, lalu buka kembali dashboard. | Status tersimpan setelah halaman dimuat ulang. Daftar menampilkan sampai 50 laporan uji terbaru milik admin tersebut. |
+
+Setelah pengujian, nonaktifkan toko uji di halaman admin agar warga mendapat rekomendasi toko yang benar-benar beroperasi.
+
 Gunakan checklist ini secara berurutan untuk menguji seluruh fitur, komponen UI, hak akses, *edge case*, dan responsivitas website Kasitronik. Setiap skenario menyertakan langkah pengujian dan hasil yang diharapkan (*Expected Result*).
 
 > **Catatan Status Fitur:** Bagian A, B, C, D, dan F menguji komponen yang sudah berjalan plus pembaruan Revisi 5 setelah Task 1–6 pada `docs/superpowers/plans/2026-11-30-collector-whatsapp-plan.md` selesai diimplementasikan.

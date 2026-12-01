@@ -21,7 +21,7 @@
 - Teks UI dan template WhatsApp dalam Bahasa Indonesia.
 - Setiap task diakhiri `pnpm test`, `pnpm lint`, dan `pnpm exec tsc --noEmit` yang bersih.
 
-> **Pelaksanaan 1 Desember 2026.** Implementasi enam task dan pengujian lokal tersedia. Migrasi serta insert percobaan lulus di PostgreSQL lokal. Penerapan Supabase, QA dengan akun nyata, dan validasi lapangan menunggu akses atau partisipan.
+> **Pelaksanaan 1 Desember 2026.** Implementasi enam task dan pengujian lokal tersedia. Migrasi telah diterapkan di Supabase produksi dan pengiriman laporan dengan foto berhasil diuji. Validasi lapangan memerlukan partisipasi pengepul.
 
 ---
 

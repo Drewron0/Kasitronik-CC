@@ -110,8 +110,11 @@
   padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
 }
+
+.panel + .panel { margin-top: 24px; }
+.panel h2 { font-size: 20px; font-weight: 600; }
 
 .previewControls {
   display: flex;

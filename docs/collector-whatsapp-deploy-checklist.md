@@ -4,7 +4,7 @@ Dokumen ini adalah panduan langkah demi langkah dari nol hingga aplikasi siap di
 
 Acuan arsitektur: `docs/superpowers/specs/2026-11-30-collector-whatsapp-design.md` (Revisi 5) & `docs/superpowers/plans/2026-11-30-collector-whatsapp-plan.md`.
 
-> **Verifikasi 1 Desember 2026.** Bagian database di bawah diuji pada PostgreSQL 18 lokal dengan schema Auth dan Storage uji. Di Supabase terhubung, bucket foto privat dan akses anonim ke pengepul sudah diperiksa. Migrasi rekomendasi masih harus dijalankan di proyek tersebut.
+> **Verifikasi 1 Desember 2026.** Migrasi rekomendasi diterapkan di Supabase produksi. API mengenali kolom toko dan tabel klik, bucket foto privat, dan kedua tabel menolak akses anonim. Laporan beserta foto berhasil dikirim dengan akun uji melalui website produksi.
 
 ---
 
@@ -135,7 +135,7 @@ Acuan arsitektur: `docs/superpowers/specs/2026-11-30-collector-whatsapp-design.m
   - [ ] `GEMINI_API_KEY`, `GEMINI_MODEL`
   - [ ] `APP_BASE_URL` (URL HTTPS produksi)
   - [ ] `SSH_HOST`, `SSH_USERNAME`, `SSH_PASSWORD`, `SSH_PORT`, `TARGET_DIR`
-- [ ] Migrasi `supabase/migrations/202611300001_collectors_recommend.sql` sudah dijalankan di **Supabase Production** (bukan hanya dev).
+- [x] Migrasi `supabase/migrations/202611300001_collectors_recommend.sql` sudah dijalankan di **Supabase Production** (bukan hanya dev).
 - [ ] Domain produksi sudah dimasukkan ke daftar allowed domains di Geoapify & Redirect URLs di Supabase Auth.
 - [ ] Push ke branch `main` berhasil menjalankan workflow GitHub Actions hingga tahap `pm2 reload kasitronik --update-env`.
 - [ ] **Smoke Test Produksi:** Buka URL produksi, pastikan halaman beranda termuat dengan HTTPS, coba daftar/login, cek peta Leaflet & Geoapify muncul, uji `/pengepul/daftar`, dan verifikasi tidak ada error 500 di log PM2 (`pm2 logs kasitronik`).

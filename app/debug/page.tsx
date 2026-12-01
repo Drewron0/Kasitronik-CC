@@ -6,7 +6,8 @@ import styles from "./debug.module.css";
 
 export const metadata: Metadata = {
   title: "Debug",
-  description: "Halaman pengujian UI pengepul, rating, dan status laporan Kasitronik.",
+  description: "Pratinjau status laporan dan pengelolaan laporan uji admin Kasitronik.",
+  robots: { index: false, follow: false },
 };
 
 export default function DebugPage() {

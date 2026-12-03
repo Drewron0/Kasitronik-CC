@@ -9,9 +9,6 @@ import { ReportRequestError, requestSuggestions, submitReport } from "../actions
 import { emptyDetails, MAX_IMAGE_BYTES, mergeSuggestion, parseSubmission } from "../item-details";
 import type { ItemDetails } from "../interfaces/item-details.interface";
 import ItemFields from "./ItemFields";
-import OwnerPhoneField from "./OwnerPhoneField";
-import { getLastOwnerPhone } from "../actions/get-last-owner-phone.action";
-import { OWNER_PHONE_ERROR, parseOwnerPhone } from "../owner-phone";
 import LocationFields from "@/app/location/components/LocationFields";
 import { emptyLocation, parsePickupLocation } from "@/app/location/location";
 import type { PickupLocation } from "@/app/location/interfaces/pickup-location.interface";
@@ -26,8 +23,8 @@ export default function ReportForm() {
   const [preview, setPreview] = useState("");
   const [details, setDetails] = useState<ItemDetails>({ ...emptyDetails });
   const [location, setLocation] = useState<PickupLocation>({ ...emptyLocation });
-  const [mode, setMode] = useState("ai");
   const [consent, setConsent] = useState(false);
+  const [aiError, setAiError] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const [suggested, setSuggested] = useState<string[]>([]);
   const [loading, setLoading] = useState<"suggest" | "submit" | null>(null);
@@ -35,8 +32,6 @@ export default function ReportForm() {
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [savedId, setSavedId] = useState("");
-  const [ownerPhone, setOwnerPhone] = useState("");
-  const [phoneError, setPhoneError] = useState("");
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -44,7 +39,6 @@ export default function ReportForm() {
         router.replace("/login?redirectTo=/reports/new");
       } else {
         setSignedIn(true);
-        getLastOwnerPhone().then(phone => setOwnerPhone(current => current || phone));
       }
     });
 
@@ -83,14 +77,15 @@ export default function ReportForm() {
     setStatus("Detail barang dikosongkan.");
   }
 
+  // Callers check consent; the consent checkbox calls this right after ticking, before state updates.
   async function runDetect(targetPhoto: File, seq: number) {
-    if (!consent || !signedIn) return;
+    if (!signedIn) return;
     const form = new FormData();
     form.set("photo", targetPhoto);
     form.set("consent", "yes");
     setLoading("suggest");
-    setError("");
-    setStatus("AI sedang membaca foto...");
+    setAiError("");
+    setStatus("");
     try {
       const result = await requestSuggestions(form);
       if (seq !== photoSeqRef.current) return;
@@ -108,8 +103,7 @@ export default function ReportForm() {
       setConfirmed(false);
     } catch (cause) {
       if (seq !== photoSeqRef.current) return;
-      showError(cause instanceof Error && cause.name === "Error" ? cause.message : "AI tidak dapat dihubungi. Anda tetap bisa mengisi manual.");
-      setStatus("");
+      setAiError(cause instanceof Error && cause.name === "Error" ? cause.message : "AI tidak dapat dihubungi. Anda tetap bisa mengisi manual.");
     } finally {
       if (seq === photoSeqRef.current) setLoading(null);
     }
@@ -121,6 +115,7 @@ export default function ReportForm() {
     setPhoto(null);
     setPreview("");
     setError("");
+    setAiError("");
     setStatus("");
     setConfirmed(false);
     if (!file) return;
@@ -131,9 +126,7 @@ export default function ReportForm() {
     }
     setPhoto(file);
     setPreview(URL.createObjectURL(file));
-    if (mode === "ai" && consent && signedIn) {
-      void runDetect(file, seq);
-    }
+    if (consent) void runDetect(file, seq);
   }
 
   async function suggest() {
@@ -141,12 +134,17 @@ export default function ReportForm() {
     await runDetect(photo, ++photoSeqRef.current);
   }
 
+  function changeConsent(checked: boolean) {
+    setConsent(checked);
+    // Ticking consent after choosing a photo starts detection without an extra click.
+    if (checked && photo && !loading && suggested.length === 0) void runDetect(photo, ++photoSeqRef.current);
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (loading) return;
     setError("");
     setStatus("");
-    setPhoneError("");
     if (!signedIn || !photo) {
       showError("Masuk dan pilih foto sebelum submit barang.");
       return;
@@ -163,15 +161,11 @@ export default function ReportForm() {
       form.set("pickupAddress", location.address);
       form.set("pickupInstructions", location.instructions);
       form.set("locationConfirmed", location.confirmed ? "yes" : "no");
-      form.set("ownerPhone", ownerPhone);
       try {
         parseSubmission(form);
         parsePickupLocation(form);
-        parseOwnerPhone(form);
       } catch (cause) {
-        const message = (cause as Error).message;
-        if (message === OWNER_PHONE_ERROR) setPhoneError(message);
-        else showError(message);
+        showError((cause as Error).message);
         return;
       }
     }
@@ -225,41 +219,32 @@ export default function ReportForm() {
           <p id="photo-hint" className={styles.hint}>
             Satu jenis barang. JPEG/PNG, maksimal 5 MB dan 20 megapiksel.
           </p>
-          <div className={styles.modeSwitch} role="group" aria-label="Cara mengisi detail">
-            <button type="button" aria-pressed={mode === "ai"} onClick={() => setMode("ai")}>
-              Deteksi otomatis AI
-            </button>
-            <button type="button" aria-pressed={mode === "manual"} onClick={() => setMode("manual")}>
-              Isi manual
-            </button>
-          </div>
-          {mode === "ai" && (
-            <>
-              <label className={styles.consent}>
-                <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} />
-                <span>Saya setuju foto dikirim ke Google Gemini untuk mengisi detail otomatis.</span>
-              </label>
-              <div className={styles.authLinks}>
-                <button
-                  type="button"
-                  className={styles.secondaryButton}
-                  onClick={suggest}
-                  disabled={!photo || !consent || !signedIn}
-                >
-                  {loading === "suggest" ? "Membaca foto..." : "Deteksi ulang foto"}
+          <section className={styles.aiPanel} aria-labelledby="ai-title">
+            <p id="ai-title" className={styles.aiTitle}>Deteksi otomatis AI</p>
+            <label className={styles.consent}>
+              <input type="checkbox" checked={consent} onChange={e => changeConsent(e.target.checked)} />
+              <span>Saya setuju foto dikirim ke Google Gemini untuk mengisi detail otomatis.</span>
+            </label>
+            <div className={styles.authLinks}>
+              <button
+                type="button"
+                className={styles.secondaryButton}
+                onClick={suggest}
+                disabled={!photo || !consent || !signedIn}
+              >
+                {loading === "suggest" ? "Membaca foto..." : suggested.length > 0 ? "Deteksi ulang" : "Deteksi dari foto"}
+              </button>
+              {suggested.length > 0 && (
+                <button type="button" className={styles.secondaryButton} onClick={clearDetails}>
+                  Hapus isian AI
                 </button>
-                {suggested.length > 0 && (
-                  <button
-                    type="button"
-                    className={styles.secondaryButton}
-                    onClick={clearDetails}
-                  >
-                    Hapus isian
-                  </button>
-                )}
-              </div>
-            </>
-          )}
+              )}
+            </div>
+            {aiError && <p className={styles.aiError} role="alert">{aiError}</p>}
+            <p className={styles.status} role="status">
+              {loading === "suggest" ? "AI sedang membaca foto..." : status}
+            </p>
+          </section>
         </div>
         <ItemFields details={details} suggested={suggested} onChange={change} />
       </fieldset>
@@ -273,15 +258,6 @@ export default function ReportForm() {
         signedIn={signedIn === true}
       />
       <div className={styles.submitArea}>
-        <OwnerPhoneField
-          value={ownerPhone}
-          error={phoneError}
-          disabled={Boolean(loading || pending)}
-          onChange={value => {
-            setOwnerPhone(value);
-            setPhoneError("");
-          }}
-        />
         <label className={styles.consent}>
           <input
             type="checkbox"
@@ -321,11 +297,7 @@ export default function ReportForm() {
         </p>
       )}
       <p className={styles.status} role="status">
-        {loading === "suggest"
-          ? "AI sedang membaca foto."
-          : loading === "submit"
-          ? "Foto dan detail sedang disimpan."
-          : status}
+        {loading === "submit" ? "Foto dan detail sedang disimpan." : ""}
       </p>
     </form>
   );

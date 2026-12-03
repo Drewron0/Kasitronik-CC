@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { dispatchWave } from "../lib/collector/services/dispatch.ts";
 import { hashToken } from "../lib/collector/tokens.ts";
 import { reverseDistrict } from "../lib/location/reverse-district.ts";
-import { parseOwnerPhone } from "../app/reports/owner-phone.ts";
 import { createMemoryStore } from "./helpers/memory-store.mjs";
 import { createFakeNotifier } from "./helpers/fake-notifier.mjs";
 import { collector, submission } from "./helpers/fixtures.mjs";
@@ -79,12 +78,4 @@ test("reverse district falls back to empty on failure", async () => {
   assert.match(called, /^https:\/\/api\.geoapify\.com\/v1\/geocode\/reverse\?/);
   assert.match(called, /lat=-7\.05/);
   assert.match(called, /lon=110\.44/);
-});
-
-test("owner phone is required and normalized", () => {
-  const form = value => { const f = new FormData(); if (value !== undefined) f.set("ownerPhone", value); return f; };
-  assert.deepEqual(parseOwnerPhone(form("0812 3456 7890")), { owner_phone: "6281234567890" });
-  for (const bad of [undefined, "", "123"]) {
-    assert.throws(() => parseOwnerPhone(form(bad)), { message: "Isi nomor WhatsApp yang aktif, contoh 0812 3456 7890." });
-  }
 });

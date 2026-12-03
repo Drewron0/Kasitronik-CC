@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { isAdminUser } from "@/lib/auth/is-admin";
 import { logoutAction } from "../actions/logout.action";
 import styles from "./Header.module.css";
 
@@ -75,6 +76,12 @@ export default function AccountNav() {
 
   return (
     <div className={styles.accountNav}>
+      {/* Display only; /admin/pengepul enforces the admin role on the server. */}
+      {isAdminUser(user) && (
+        <Link href="/admin/pengepul" className={styles.navLink}>
+          Admin
+        </Link>
+      )}
       {user ? (
         <div
           ref={dropdownRef}

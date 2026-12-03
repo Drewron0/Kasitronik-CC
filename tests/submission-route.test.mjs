@@ -4,20 +4,21 @@ import { readFile } from "node:fs/promises";
 import ts from "typescript";
 import { parseSubmission } from "../app/reports/item-details.ts";
 import { parsePickupLocation } from "../app/location/location.ts";
-import { parseOwnerPhone } from "../app/reports/owner-phone.ts";
 
 const source = await readFile(new URL("../app/api/reports/route.ts", import.meta.url), "utf8");
 const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
 const id = "12345678-1234-4123-8123-123456789012";
 const ownerId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 
-function setup({ existing = false, uploadError = null, insertError = null, preflightError = null, appearedAfterInsert = false, ownerPhone = "0812 3456 7890", dispatchError = false } = {}) {
+function setup({ existing = false, uploadError = null, insertError = null, preflightError = null, appearedAfterInsert = false, dispatchError = false } = {}) {
   const calls = { uploads: [], inserts: [], removals: [], dispatches: [] };
   let reads = 0;
   const form = new FormData();
   for (const [key, value] of Object.entries({ pickupLatitude: "-7.25", pickupLongitude: "112.75", pickupAddress: "Alamat pengujian", pickupInstructions: "Gerbang depan", locationConfirmed: "yes" })) form.set(key, value);
   for (const [key, value] of Object.entries({ submissionId: id, category: "phones", itemName: "Ponsel", condition: "dead", quantity: "1", weightKind: "unknown", confirmed: "yes", owner_id: "forged", status: "approved", collector_id: "forged", handover_code: "1111", agreed_price_idr: "5" })) form.set(key, value);
-  if (ownerPhone !== null) form.set("ownerPhone", ownerPhone);
+  // A forged phone must be ignored now that reports no longer collect one.
+  form.set("ownerPhone", "0812 3456 7890");
+  form.set("owner_phone", "6281234567890");
   const client = {
     from(table) {
       assert.equal(table, "item_submissions");
@@ -41,7 +42,6 @@ function setup({ existing = false, uploadError = null, insertError = null, prefl
   const dependencies = {
     "@/app/reports/item-details": { parseSubmission },
     "@/app/location/location": { parsePickupLocation },
-    "@/app/reports/owner-phone": { parseOwnerPhone },
     "@/lib/collector/handover": { createHandoverCode: () => "0427" },
     "@/lib/location/reverse-district": { reverseDistrict: async () => "Tembalang" },
     "@/lib/collector/server": { getCollectorContext: () => ({ marker: "ctx" }) },
@@ -105,23 +105,15 @@ test("missing schema or failed upload never inserts a row", async () => {
   }
 });
 
-test("self-contact submissions store the owner phone and never dispatch or accept a forged handover code", async () => {
+test("self-contact submissions store no phone and never dispatch or accept a forged handover code", async () => {
   const { calls, run } = setup();
   assert.equal((await run()).status, 200);
   const row = calls.inserts[0];
-  assert.equal(row.owner_phone, "6281234567890");
+  assert.equal("owner_phone" in row, false);
   assert.equal("handover_code" in row, false);
   assert.equal("collector_id" in row, false);
   assert.equal("agreed_price_idr" in row, false);
   assert.deepEqual(calls.dispatches, []);
-});
-
-test("missing owner phone is rejected before any upload", async () => {
-  const { calls, run } = setup({ ownerPhone: null });
-  const response = await run();
-  assert.equal(response.status, 400);
-  assert.deepEqual(await response.json(), { error: "Isi nomor WhatsApp yang aktif, contoh 0812 3456 7890." });
-  assert.equal(calls.uploads.length, 0);
 });
 
 test("dispatch failure never fails a saved submission", async () => {

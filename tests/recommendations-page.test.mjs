@@ -5,6 +5,7 @@ import ts from "typescript";
 import { isCoordinates } from "../app/location/location.ts";
 import { rankCollectors } from "../lib/collector/recommend.ts";
 import { buildWhatsappOfferMessage, buildWhatsappUrl } from "../lib/collector/whatsapp.ts";
+import * as feedbackRules from "../lib/collector/feedback.ts";
 
 async function load(path, dependencies) {
   const source = await readFile(new URL(path, import.meta.url), "utf8");
@@ -17,7 +18,7 @@ async function load(path, dependencies) {
 const reportId = "11111111-1111-4111-8111-111111111111";
 const collectorId = "22222222-2222-4222-8222-222222222222";
 
-function harness({ user = {id: "owner"}, owner = "owner", shops = [], missingPhoto = false } = {}) {
+function harness({ user = {id: "owner"}, owner = "owner", shops = [], missingPhoto = false, feedback = null } = {}) {
   const row = { id: reportId, owner_id: owner, pickup_latitude: 0, pickup_longitude: 0, photo_path: "owner/photo.jpg", item_name: "Monitor", condition: "working", category: "displays", quantity: 1 };
   const clicks = [], signed = [];
   const client = { from(table) {
@@ -44,6 +45,13 @@ function harness({ user = {id: "owner"}, owner = "owner", shops = [], missingPho
     } },
     "@/lib/collector/rules": { MAX_SEARCH_RADIUS_KM: 25 },
     "@/lib/collector/recommend": {rankCollectors}, "@/lib/collector/whatsapp": {buildWhatsappOfferMessage, buildWhatsappUrl},
+    "@/lib/collector/feedback": feedbackRules,
+    "@/lib/collector/supabase-feedback-store": feedback ?? {
+      async loadFeedbackByCollector() { throw Error("relation collector_feedback does not exist"); },
+      async loadFeedbackResets() { return new Map(); },
+      async loadReportContacts() { return { firstClick: new Map(), feedback: new Map() }; },
+      async loadDealPrices() { return []; },
+    },
   }};
 }
 
@@ -87,4 +95,38 @@ test("click endpoint persists only owned reports and active stores", async () =>
     assert.equal(response.status, status);
     assert.deepEqual(h.clicks, status === 204 ? [{submission_id: reportId, collector_id: collectorId}] : []);
   }
+});
+
+test("recommendations still render when feedback cannot be loaded", async () => {
+  const h = harness({shops: [shop(0), shop(1)]});
+  const {getRecommendations} = await load(actionPath, h.dependencies);
+  const result = await getRecommendations(reportId);
+  assert.equal(result.cards.length, 2);
+  assert.equal(result.cards[0].stats, null);
+  assert.equal(result.price, null);
+});
+
+test("feedback hides silent collectors, sinks low responders, and attaches the owner's own result", async () => {
+  const now = Date.now();
+  const at = hoursAgo => new Date(now - hoursAgo * 3_600_000).toISOString();
+  const rows = {
+    [collectorId]: ["o1", "o2", "o3"].map(ownerId => ({collectorId, ownerId, outcome: "no_reply", rating: null, review: null, priceIdr: null, updatedAt: at(30)})),
+    "1": [{collectorId: "1", ownerId: "o1", outcome: "no_reply", rating: null, review: null, priceIdr: null, updatedAt: at(30)},
+      {collectorId: "1", ownerId: "o2", outcome: "invalid_number", rating: null, review: null, priceIdr: null, updatedAt: at(30)},
+      {collectorId: "1", ownerId: "o4", outcome: "deal", rating: 5, review: "Mantap", priceIdr: 20000, updatedAt: at(40 * 24)}],
+  };
+  const own = {collectorId: "2", ownerId: "owner", outcome: "deal", rating: 4, review: null, priceIdr: 15000, updatedAt: at(1)};
+  const h = harness({shops: [shop(0), shop(1), shop(2)], feedback: {
+    async loadFeedbackByCollector() { return new Map(Object.entries(rows)); },
+    async loadFeedbackResets() { return new Map(); },
+    async loadReportContacts() { return { firstClick: new Map([["2", at(2)]]), feedback: new Map([["2", own]]) }; },
+    async loadDealPrices() { return [10000, 20000, 30000]; },
+  }});
+  const {getRecommendations} = await load(actionPath, h.dependencies);
+  const result = await getRecommendations(reportId);
+  assert.deepEqual(result.cards.map(card => card.id), ["2", "1"]);
+  assert.equal(result.cards[1].stats.lowResponse, true);
+  assert.equal(result.cards[0].contactedAt, at(2));
+  assert.deepEqual(result.cards[0].ownFeedback, own);
+  assert.deepEqual(result.price, {median: 20000, low: 10000, high: 30000, count: 3});
 });

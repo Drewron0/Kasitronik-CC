@@ -16,6 +16,10 @@ export async function PATCH(request: Request, { params }: Params) {
       return adminJson({ error: "Status tidak valid." }, 400);
     }
     patch = { active: body.active };
+  } else if (Object.hasOwn(body, "feedbackReset")) {
+    if (body.feedbackReset !== true || Object.keys(body).length !== 1) return adminJson({ error: "Permintaan tidak valid." }, 400);
+    // Earlier reports no longer count toward auto-hide, so the collector shows again.
+    patch = { feedback_reset_at: new Date().toISOString() };
   } else {
     const fields = new FormData();
     for (const [key, value] of Object.entries(body)) {

@@ -13,6 +13,8 @@ Baca secara berurutan sesuai kebutuhan tugas:
 | 3 | `docs/collector-whatsapp-deploy-checklist.md` | **Implementation & Deploy Readiness Checklist:** checklist lengkap dari env, DB/RLS, error handling, edge case, aturan `AGENTS.md`, build/test, seeding lapangan, hingga CI/CD CloudPanel + PM2. | `ACTIVE` |
 | 4 | `docs/collector-whatsapp-qa-checklist.md` | **End-to-End QA Checklist:** skenario uji manual seluruh rute, komponen UI, hak akses/keamanan, edge case, dan responsivitas `320px–1440px`. | `ACTIVE` |
 | 5 | `docs/collector-whatsapp-product-analysis.md` | **Product & Stakeholder Analysis:** pemetaan masalah semua pihak, *value proposition*, *positioning*, prioritas lingkup mahasiswa, dan sangkalan risiko empiris. | `ACTIVE` |
+| 6 | `docs/business-case.md` | **Kajian Bisnis:** masalah, alternatif & kelemahan, value, positioning, dan skenario implementasi ulasan & laporan pengepul. | `ACTIVE` |
+| 7 | `docs/superpowers/specs/2026-12-03-collector-feedback-design.md` | **Desain Ulasan & Laporan Pengepul:** `collector_feedback`, aturan sembunyi otomatis, patokan harga. | `ACTIVE` |
 
 ## Arsip Diskusi (`docs/archive/`)
 

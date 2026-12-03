@@ -5,6 +5,7 @@ import Footer from "@/app/components/Footer";
 import AdBanner from "@/app/components/AdBanner";
 import { getRecommendations } from "./actions/get-recommendations.action";
 import CollectorRecommendationCard from "./components/CollectorRecommendationCard";
+import PriceReferenceNote from "./components/PriceReferenceNote";
 import styles from "./recommendations.module.css";
 import reports from "../../reports.module.css";
 
@@ -19,6 +20,7 @@ export default async function RecommendationsPage({ params }: { params: Promise<
       <h1>Rekomendasi pengepul</h1>
       {"unavailable" in result ? <p role="alert">Rekomendasi belum dapat dimuat. Muat ulang halaman untuk mencoba lagi.</p> : <>
         <p className={styles.summary}>{result.details.itemName} / {result.details.quantity} unit</p>
+        {result.price && <PriceReferenceNote price={result.price} />}
         {result.missingLocation ? <p>Laporan ini belum memiliki titik lokasi untuk mencari pengepul.</p>
           : result.cards.length ? <>
             <p>Hubungi 2-3 pengepul terdekat dulu. Belum dibalas dalam 1 hari? Hubungi pengepul berikutnya.</p>

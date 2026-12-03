@@ -7,7 +7,12 @@ import { signedPhotoUrl } from "@/app/collector/photo";
 import { rankCollectors } from "@/lib/collector/recommend";
 import { MAX_SEARCH_RADIUS_KM } from "@/lib/collector/rules";
 import { buildWhatsappOfferMessage, buildWhatsappUrl } from "@/lib/collector/whatsapp";
+import { orderRecommendations, priceReference, summarizeFeedback } from "@/lib/collector/feedback";
+import { loadDealPrices, loadFeedbackByCollector, loadFeedbackResets, loadReportContacts } from "@/lib/collector/supabase-feedback-store";
 import type { ItemDetails } from "@/app/reports/interfaces/item-details.interface";
+import type { CollectorFeedbackStats } from "@/lib/collector/interfaces/collector-feedback-stats.interface";
+import type { CollectorFeedbackRow } from "@/lib/collector/interfaces/collector-feedback-row.interface";
+import type { PriceReference } from "@/lib/collector/interfaces/price-reference.interface";
 
 async function nearbyCollectors(latitude: number) {
   const admin = getAdminClient();
@@ -27,6 +32,25 @@ async function nearbyCollectors(latitude: number) {
   }
 }
 
+/** Feedback enriches the list but must never break it (for example before its migration runs). */
+async function loadFeedback(reportId: string, collectorIds: string[], category: string, condition: string) {
+  const now = new Date();
+  const empty = { stats: new Map<string, CollectorFeedbackStats>(), firstClick: new Map<string, string>(),
+    own: new Map<string, CollectorFeedbackRow>(), price: null as PriceReference | null };
+  try {
+    const admin = getAdminClient();
+    const [byCollector, resets, contacts, prices] = await Promise.all([
+      loadFeedbackByCollector(admin, collectorIds), loadFeedbackResets(admin, collectorIds),
+      loadReportContacts(admin, reportId), loadDealPrices(admin, category, condition, now),
+    ]);
+    const stats = new Map(collectorIds.map(id => [id, summarizeFeedback(byCollector.get(id) ?? [], now, resets.get(id) ?? null)]));
+    return { stats, firstClick: contacts.firstClick, own: contacts.feedback, price: priceReference(prices) };
+  } catch (error) {
+    console.error("[recommendations:feedback]", error);
+    return empty;
+  }
+}
+
 export async function getRecommendations(id: string) {
   const { client, user } = await getServerSession();
   if (!user) redirect("/login?redirectTo=" + encodeURIComponent(`/reports/${id}/rekomendasi`));
@@ -42,15 +66,20 @@ export async function getRecommendations(id: string) {
     weightKg: String(row.weight_kg ?? ""), weightMinKg: String(row.weight_min_kg ?? ""), weightMaxKg: String(row.weight_max_kg ?? ""),
   };
   const location = { coordinates, address: row.pickup_address ?? "", instructions: row.pickup_instructions ?? "" };
-  if (!isCoordinates(coordinates)) return { details, missingLocation: true, cards: [] } as const;
+  if (!isCoordinates(coordinates)) return { details, missingLocation: true, cards: [], price: null } as const;
   try {
-    const shops = rankCollectors(await nearbyCollectors(coordinates.latitude), coordinates);
+    const ranked = rankCollectors(await nearbyCollectors(coordinates.latitude), coordinates);
+    const feedback = await loadFeedback(row.id, ranked.map(shop => shop.id), row.category, row.condition);
+    const shops = orderRecommendations(ranked, feedback.stats);
     const photoUrl = shops.length ? await signedPhotoUrl(row.photo_path, 7 * 24 * 60 * 60) : null;
     const cards = shops.map(shop => ({
       id: shop.id, name: shop.name, address: shop.address, distanceKm: shop.distanceKm, pickupAvailable: shop.pickup_available,
       waUrl: buildWhatsappUrl(shop.phone, buildWhatsappOfferMessage({ name: shop.name, details, location, photoUrl, pickupAvailable: shop.pickup_available })),
+      stats: feedback.stats.get(shop.id) ?? null,
+      contactedAt: feedback.firstClick.get(shop.id) ?? null,
+      ownFeedback: feedback.own.get(shop.id) ?? null,
     }));
-    return { details, missingLocation: false, cards } as const;
+    return { details, missingLocation: false, cards, price: feedback.price } as const;
   } catch {
     return { unavailable: true } as const;
   }

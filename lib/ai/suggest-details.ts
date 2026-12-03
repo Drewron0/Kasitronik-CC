@@ -1,11 +1,20 @@
 import "server-only";
 import { GoogleGenAI } from "@google/genai";
 import { categories, isSuggestion } from "@/app/reports/item-details";
+import { parseModelList, withModelFallback } from "./model-fallback";
+
+// shortcut: at most 3 models x 30 s stays under the browser's 120 s wait; raise the browser timeout before allowing more.
+const MAX_MODELS = 3;
 
 export async function suggestDetails(image: Buffer) {
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+  const models = parseModelList(process.env.GEMINI_MODEL).slice(0, MAX_MODELS);
+  return withModelFallback(models, model => suggestWith(ai, model, image));
+}
+
+async function suggestWith(ai: GoogleGenAI, model: string, image: Buffer) {
   const response = await ai.models.generateContent({
-    model: process.env.GEMINI_MODEL!,
+    model,
     contents: [{ role: "user", parts: [{ inlineData: { mimeType: "image/jpeg", data: image.toString("base64") } }] }],
     config: {
       httpOptions: { timeout: 30_000, retryOptions: { attempts: 1 } },

@@ -51,3 +51,6 @@ desktop.ini
 .agents/
 .claude/
 .superpowers/
+
+# Git Bash crash dumps (Windows)
+*.stackdump

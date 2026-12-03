@@ -4,10 +4,10 @@ import type { Geocoder } from "../interfaces/geocoder.interface";
 
 export const addressSearch: Geocoder = {
   async searchAddress(query, signal) {
-    const { data, error } = await supabase.auth.getSession();
-    if (error || !data.session) throw new Error("Masuk terlebih dahulu untuk mencari alamat.");
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
     const response = await fetch("/api/location/search", {
-      method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session.access_token}` },
+      method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify({ query }), signal,
     });
     const payload = await response.json();

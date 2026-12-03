@@ -2,21 +2,47 @@
 
 import { useState } from "react";
 import type { FormEvent } from "react";
+import AddressSearch from "@/app/location/components/AddressSearch";
 import MapPicker from "@/app/location/components/MapPicker";
+import { getDevicePosition } from "@/app/location/device-position";
 import { isCoordinates } from "@/app/location/location";
+import type { Coordinates } from "@/app/location/interfaces/coordinates.interface";
 import { registerCollector } from "../actions/register-collector.action";
 import type { CollectorRegisterResult } from "../interfaces/collector-register-result.interface";
 import auth from "@/app/login/login.module.css";
+import location from "@/app/location/location.module.css";
 import styles from "../pengepul-daftar.module.css";
 
 export default function CollectorRegisterForm() {
   const [result, setResult] = useState<CollectorRegisterResult>({});
   const [pending, setPending] = useState(false);
+  const [address, setAddress] = useState("");
   const [latitude, setLatitude] = useState("");
   const [longitude, setLongitude] = useState("");
+  const [locating, setLocating] = useState(false);
+  const [locateError, setLocateError] = useState("");
+  const [locateMessage, setLocateMessage] = useState("");
   const point = { latitude: Number(latitude), longitude: Number(longitude) };
   const coordinates = latitude && longitude && isCoordinates(point) ? point : null;
   const errors = result.errors ?? {};
+
+  function setPoint(next: Coordinates) {
+    setLatitude(String(next.latitude));
+    setLongitude(String(next.longitude));
+  }
+
+  async function locate() {
+    setLocating(true); setLocateError(""); setLocateMessage("");
+    try {
+      const found = await getDevicePosition();
+      setPoint(found.coordinates);
+      setLocateMessage(`Lokasi ditemukan dengan perkiraan akurasi ${Math.round(found.accuracy)} meter. Geser pin bila belum tepat di toko.`);
+    } catch (cause) {
+      setLocateError(cause instanceof Error ? cause.message : "Lokasi tidak dapat diakses.");
+    } finally {
+      setLocating(false);
+    }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -52,15 +78,22 @@ export default function CollectorRegisterForm() {
       </div>
       <div className={auth.field}>
         <label htmlFor="address">Alamat toko</label>
-        <input id="address" name="address" autoComplete="street-address" maxLength={500} required aria-invalid={Boolean(errors.address)} aria-describedby={errors.address ? "address-error" : undefined} />
+        <input id="address" name="address" autoComplete="street-address" maxLength={500} required value={address} onChange={event => setAddress(event.target.value)} aria-invalid={Boolean(errors.address)} aria-describedby={errors.address ? "address-error" : undefined} />
         {errors.address && <p className={styles.error} id="address-error" role="alert">{errors.address}</p>}
       </div>
       <div className={styles.location} role="group" aria-labelledby="map-label" aria-describedby={errors.location ? "map-error" : undefined}>
         <p id="map-label">Titik toko pada peta</p>
-        <MapPicker disabled={pending} coordinates={coordinates} onSelect={point => {
-          setLatitude(String(point.latitude));
-          setLongitude(String(point.longitude));
+        <AddressSearch disabled={pending} onPick={found => {
+          setPoint(found.coordinates);
+          setLocateError("");
+          setLocateMessage("Alamat dipilih. Periksa pin dan geser bila belum tepat di toko.");
+          // Keep an address the owner already typed; it is usually more precise than the search label.
+          if (!address.trim()) setAddress(found.label);
         }} />
+        <button type="button" className={location.secondary} onClick={locate} disabled={pending || locating}>{locating ? "Mencari lokasi..." : "Gunakan lokasi saya"}</button>
+        {locateError && <p className={styles.error} role="alert">{locateError}</p>}
+        {locateMessage && <p className={location.status} role="status">{locateMessage}</p>}
+        <MapPicker disabled={pending} coordinates={coordinates} onSelect={setPoint} />
         <details className={styles.manual}>
           <summary>Isi koordinat secara manual</summary>
           <div className={styles.coordinates}>

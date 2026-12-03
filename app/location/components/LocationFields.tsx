@@ -2,16 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { LocationFieldsProps } from "../interfaces/location-fields-props.interface";
-import type { AddressResult } from "../interfaces/address-result.interface";
 import type { Coordinates } from "../interfaces/coordinates.interface";
-import { addressSearch } from "../actions/search-address";
+import { getDevicePosition } from "../device-position";
+import AddressSearch from "./AddressSearch";
 import MapPicker from "./MapPicker";
 import styles from "../location.module.css";
 
 export default function LocationFields({ value, onChange, disabled, signedIn }: LocationFieldsProps) {
-  const [query, setQuery] = useState("");
-  const [results, setResults] = useState<AddressResult[]>([]);
-  const [searching, setSearching] = useState(false);
   const [locating, setLocating] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
   const [error, setError] = useState("");
@@ -21,54 +18,35 @@ export default function LocationFields({ value, onChange, disabled, signedIn }: 
   useEffect(() => { latest.current = { value, onChange, disabled }; }, [value, onChange, disabled]);
   useEffect(() => () => { generation.current++; }, []);
 
-  useEffect(() => {
-    if (disabled || !signedIn || query.trim().length < 3) return;
-    const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      setSearching(true); setError(""); setMessage("");
-      try {
-        const found = await addressSearch.searchAddress(query.trim(), controller.signal);
-        if (!controller.signal.aborted) { setResults(found); setMessage(found.length ? "Pilih alamat dari hasil pencarian." : "Alamat belum ditemukan. Coba nama jalan atau pilih titik di peta."); }
-      } catch (cause) {
-        if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "Pencarian gagal.");
-      } finally { if (!controller.signal.aborted) setSearching(false); }
-    }, 600);
-    return () => { clearTimeout(timer); controller.abort(); };
-  }, [query, disabled, signedIn]);
-
   function selectPoint(coordinates: Coordinates) {
     generation.current++;
     setLocating(false);
     onChange({ ...value, coordinates, confirmed: false });
   }
-  function locate() {
-    if (!navigator.geolocation) { setError("Browser tidak mendukung lokasi. Pilih titik secara manual."); return; }
+  async function locate() {
     const request = ++generation.current;
     setLocating(true); setError("");
-    navigator.geolocation.getCurrentPosition(position => {
+    try {
+      const { coordinates, accuracy } = await getDevicePosition();
       if (request !== generation.current) return;
       setLocating(false);
       if (latest.current.disabled) return;
       setMapOpen(true);
-      latest.current.onChange({ ...latest.current.value, coordinates: { latitude: position.coords.latitude, longitude: position.coords.longitude }, confirmed: false });
-      setMessage(`Lokasi ditemukan dengan perkiraan akurasi ${Math.round(position.coords.accuracy)} meter. Periksa titik penjemputan.`);
-    }, () => {
+      latest.current.onChange({ ...latest.current.value, coordinates, confirmed: false });
+      setMessage(`Lokasi ditemukan dengan perkiraan akurasi ${Math.round(accuracy)} meter. Periksa titik penjemputan.`);
+    } catch (cause) {
       if (request !== generation.current) return;
-      setLocating(false); setError("Lokasi tidak dapat diakses. Izinkan akses lokasi atau cari alamat dan pilih titik di peta.");
-    }, { enableHighAccuracy: true, timeout: 10_000, maximumAge: 30_000 });
+      setLocating(false); setError(cause instanceof Error ? cause.message : "Lokasi tidak dapat diakses.");
+    }
   }
 
   return <fieldset className={styles.section} disabled={disabled}>
     <legend>Lokasi penjemputan</legend>
-    <label htmlFor="addressSearch">Cari jalan atau tempat</label>
-    <input id="addressSearch" value={query} maxLength={200} autoComplete="off" placeholder="Contoh: nama jalan, kecamatan, kota" disabled={!signedIn} onKeyDown={event => { if (event.key === "Enter") event.preventDefault(); if (event.key === "Escape") { setQuery(""); setResults([]); setSearching(false); } }} onChange={event => { setQuery(event.target.value); setResults([]); setSearching(false); setMessage(""); setError(""); }} />
-    {results.length > 0 && <ul className={styles.results} aria-label="Hasil pencarian alamat">
-      {results.map((result, index) => <li key={`${result.label}-${index}`}><button type="button" onClick={() => {
-        generation.current++; setLocating(false); setSearching(false); setQuery(""); setResults([]); setMapOpen(true);
-        onChange({ ...value, coordinates: result.coordinates, address: result.label, confirmed: false });
-        setMessage("Alamat dipilih. Periksa pin dan lengkapi nomor rumah.");
-      }}>{result.label}</button></li>)}
-    </ul>}
+    <AddressSearch disabled={disabled || !signedIn} onPick={result => {
+      generation.current++; setLocating(false); setMapOpen(true); setError("");
+      onChange({ ...value, coordinates: result.coordinates, address: result.label, confirmed: false });
+      setMessage("Alamat dipilih. Periksa pin dan lengkapi nomor rumah.");
+    }} />
     <div className={styles.actions}>
       <button type="button" className={styles.secondary} onClick={locate} disabled={locating}>{locating ? "Mencari lokasi..." : "Gunakan lokasi saya"}</button>
       {!mapOpen && <button type="button" className={styles.secondary} onClick={() => setMapOpen(true)}>Tampilkan peta</button>}
@@ -82,7 +60,6 @@ export default function LocationFields({ value, onChange, disabled, signedIn }: 
     <input id="pickupInstructions" value={value.instructions} maxLength={500} placeholder="Contoh: gerbang depan, pagar hijau" onChange={event => onChange({ ...value, instructions: event.target.value, confirmed: false })} />
     <label className={styles.confirm}><input type="checkbox" checked={value.confirmed} disabled={!value.coordinates} onChange={event => onChange({ ...value, confirmed: event.target.checked })} />Titik dan alamat sudah sesuai untuk penjemputan.</label>
     {error && <p className={styles.error} role="alert">{error}</p>}
-    <p className={styles.status} role="status">{searching ? "Mencari alamat..." : message}</p>
-    <a className={styles.attribution} href="https://www.geoapify.com/" target="_blank" rel="noreferrer">Powered by Geoapify</a>
+    <p className={styles.status} role="status">{message}</p>
   </fieldset>;
 }

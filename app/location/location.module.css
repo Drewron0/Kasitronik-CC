@@ -1,14 +1,15 @@
 .section { display: flex; flex-direction: column; gap: 12px; border: 0; border-top: 1px solid var(--border); padding: 24px 0 0; margin: 32px 0 0; min-width: 0; }
 .section legend { font-size: 20px; font-weight: 600; padding: 0 12px 0 0; }
-.section label { font-size: 14px; font-weight: 600; }
-.section input:not([type="checkbox"]), .section textarea { width: 100%; min-width: 0; min-height: 48px; border: 1px solid var(--border); border-radius: 8px; background: var(--canvas); color: var(--ink); padding: 12px; font: inherit; font-size: 16px; }
+.search { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.section label, .search label { font-size: 14px; font-weight: 600; }
+.section input:not([type="checkbox"]), .section textarea, .search input { width: 100%; min-width: 0; min-height: 48px; border: 1px solid var(--border); border-radius: 8px; background: var(--canvas); color: var(--ink); padding: 12px; font: inherit; font-size: 16px; }
 .section textarea { resize: vertical; }
-.section :is(input, textarea, button, a):focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+.section :is(input, textarea, button, a):focus-visible, .search :is(input, button, a):focus-visible, .secondary:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .secondary { min-height: 44px; padding: 10px 16px; border: 1px solid var(--border); border-radius: 24px; background: var(--surface); color: var(--green); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; align-self: flex-start; }
 .secondary:hover:not(:disabled) { background: var(--sage); }
 .secondary:active:not(:disabled) { background: var(--border); }
-.section button:disabled, .section input:disabled { opacity: .6; cursor: not-allowed; }
+.section button:disabled, .section input:disabled, .search input:disabled, .secondary:disabled { opacity: .6; cursor: not-allowed; }
 .map { height: 360px; width: 100%; border: 1px solid var(--border); border-radius: 12px; z-index: 0; background: var(--sage); }
 .map :global(.leaflet-control-attribution) { font-size: 11px; background: white; }
 .map :global(.leaflet-control-zoom a) { width: 44px; height: 44px; line-height: 44px; }

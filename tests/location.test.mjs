@@ -4,6 +4,13 @@ import { readFile } from "node:fs/promises";
 import ts from "typescript";
 import { isAddressResult, isCoordinates, parsePickupLocation } from "../app/location/location.ts";
 import { takeSearchSlot } from "../lib/location/search-limit.ts";
+import { clientIp } from "../lib/location/client-ip.ts";
+
+test("guest search limit keys by the proxy-set IP, not a client-forged forwarded entry", () => {
+  assert.equal(clientIp(new Headers({ "x-real-ip": "203.0.113.7", "x-forwarded-for": "1.1.1.1" })), "203.0.113.7");
+  assert.equal(clientIp(new Headers({ "x-forwarded-for": "1.1.1.1, 203.0.113.7" })), "203.0.113.7");
+  assert.equal(clientIp(new Headers()), "unknown");
+});
 
 test("coordinates keep latitude/longitude order and reject missing or invalid numbers", () => {
   assert.equal(isCoordinates({ latitude: -7.25, longitude: 112.75 }), true);

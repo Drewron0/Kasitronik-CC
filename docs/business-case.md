@@ -81,6 +81,9 @@ sedangkan yang punya struktur (aplikasi marketplace) **membebani pengepul**.
    - *Tidak membalas* -> hanya bisa setelah 24 jam sejak klik pertama.
    - *Nomor tidak aktif / salah*.
 5. Hasil bisa diubah kapan saja (satu hasil per laporan per pengepul).
+6. Bila 24 jam setelah klik WhatsApp warga belum mengisi hasil, sistem mengirim **satu email pengingat** per laporan
+   berisi nama pengepul yang belum diisi dan link ke halaman rekomendasi (`/api/cron/feedback-reminders`,
+   dijalankan tiap jam oleh `.github/workflows/feedback-reminders.yml`).
 
 ### 5.2 Aturan yang menjaga keadilan
 - Hanya pemilik laporan yang **pernah mengklik WhatsApp pengepul itu** yang boleh melapor (`lib/collector/services/feedback.ts`).
@@ -113,13 +116,12 @@ sedangkan yang punya struktur (aplikasi marketplace) **membebani pengepul**.
 ## 6. Kelemahan yang masih ada (jujur)
 
 1. **Cold start tetap butuh seeding lapangan.** Ulasan hanya bernilai bila ada transaksi; area tanpa pengepul tetap kosong.
-2. **Ketergantungan pada kemauan warga melapor.** Tanpa insentif, sebagian warga tidak mengisi hasil.
+2. **Ketergantungan pada kemauan warga melapor.** Email pengingat membantu, tetapi tanpa insentif sebagian warga tetap tidak mengisi hasil.
 3. **Pengepul tidak bisa membalas ulasan** secara mandiri; keberatan diproses lewat admin.
 4. **Patokan harga kasar**: dikelompokkan per kategori + kondisi, belum per berat/merek; butuh >= 3 data.
 5. **Barang kecil** masih bergantung pada kesediaan warga mengantar ke toko (label "Antar ke toko").
 
 ## 7. Pengembangan lanjutan
-- Pengingat otomatis (email) 1-2 hari setelah klik WA untuk mengisi hasil.
 - Balasan pengepul atas ulasan melalui link kelola ber-token.
 - Patokan harga per kilogram setelah data berat cukup.
 - Daftar tunggu area kosong + notifikasi saat pengepul baru aktif di dekat warga.

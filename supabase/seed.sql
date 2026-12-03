@@ -3,11 +3,13 @@
 -- auto-hide and the price reference. Phone numbers are fictional.
 
 -- Fictional residents who left earlier feedback (no password: they cannot sign in).
-insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+-- Token columns must be '' (not null) or Auth cannot load these users.
+insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change)
 values
-  ('a0000000-0000-4000-8000-000000000001', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'warga1@example.test', '', now(), '{}', '{}', now(), now()),
-  ('a0000000-0000-4000-8000-000000000002', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'warga2@example.test', '', now(), '{}', '{}', now(), now()),
-  ('a0000000-0000-4000-8000-000000000003', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'warga3@example.test', '', now(), '{}', '{}', now(), now());
+  ('a0000000-0000-4000-8000-000000000001', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'warga1@example.test', '', now(), '{}', '{}', now(), now(), '', '', '', ''),
+  ('a0000000-0000-4000-8000-000000000002', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'warga2@example.test', '', now(), '{}', '{}', now(), now(), '', '', '', ''),
+  ('a0000000-0000-4000-8000-000000000003', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'warga3@example.test', '', now(), '{}', '{}', now(), now(), '', '', '', '');
 
 insert into public.collectors (id, name, phone, active, address, latitude, longitude, pickup_available)
 values

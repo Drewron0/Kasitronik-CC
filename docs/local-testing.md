@@ -20,6 +20,26 @@ Seluruh alur Kasitronik bisa diuji tanpa menyentuh Supabase production dan tanpa
 4. `pnpm dev`, buka `http://localhost:3000`.
 5. Hapus `.env.local` (atau ganti namanya) untuk kembali ke database production.
 
+Untuk menguji email (pengingat "Laporkan hasil"), tambahkan juga ke `.env.local`:
+
+```
+SMTP_HOST=127.0.0.1
+SMTP_PORT=54325
+SMTP_USER=local
+SMTP_PASS=local
+EMAIL_FROM=Kasitronik Lokal <noreply@kasitronik.local>
+CRON_SECRET=<string acak>
+```
+
+Email tidak keluar dari komputer; semuanya tertangkap di Mailpit `http://127.0.0.1:54324`.
+Jalankan pengingat secara manual (PowerShell):
+
+```
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/cron/feedback-reminders -Headers @{ "x-cron-secret" = "<CRON_SECRET>" }
+```
+
+Pengingat hanya dikirim untuk klik WhatsApp berumur 24 jam - 7 hari yang belum diisi hasilnya, sekali per laporan.
+
 Reset data ke kondisi awal: `pnpm dlx supabase@3.5.0 db reset`. Matikan: `pnpm dlx supabase@3.5.0 stop`.
 
 ## Akun dan email

@@ -16,6 +16,7 @@ Baca secara berurutan sesuai kebutuhan tugas:
 | 6 | `docs/business-case.md` | **Kajian Bisnis:** masalah, alternatif & kelemahan, value, positioning, dan skenario implementasi ulasan & laporan pengepul. | `ACTIVE` |
 | 7 | `docs/superpowers/specs/2026-12-03-collector-feedback-design.md` | **Desain Ulasan & Laporan Pengepul:** `collector_feedback`, aturan sembunyi otomatis, patokan harga. | `ACTIVE` |
 | 8 | `docs/local-testing.md` | **Pengujian Lokal:** Supabase lokal via Docker, akun uji, data contoh `supabase/seed.sql`. | `ACTIVE` |
+| 9 | `docs/superpowers/specs/2026-12-03-feedback-reminder-design.md` | **Desain Email Pengingat:** aturan sekali per laporan, jendela 24 jam - 7 hari, penjadwal GitHub Actions. | `ACTIVE` |
 
 ## Arsip Diskusi (`docs/archive/`)
 

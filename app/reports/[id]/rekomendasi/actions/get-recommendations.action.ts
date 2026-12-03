@@ -7,8 +7,8 @@ import { signedPhotoUrl } from "@/app/collector/photo";
 import { rankCollectors } from "@/lib/collector/recommend";
 import { MAX_SEARCH_RADIUS_KM } from "@/lib/collector/rules";
 import { buildWhatsappOfferMessage, buildWhatsappUrl } from "@/lib/collector/whatsapp";
-import { orderRecommendations, priceReference, summarizeFeedback } from "@/lib/collector/feedback";
-import { loadDealPrices, loadFeedbackByCollector, loadFeedbackResets, loadReportContacts } from "@/lib/collector/supabase-feedback-store";
+import { orderRecommendations, priceReference } from "@/lib/collector/feedback";
+import { loadDealPrices, loadReportContacts, summarizeCollectors } from "@/lib/collector/supabase-feedback-store";
 import type { ItemDetails } from "@/app/reports/interfaces/item-details.interface";
 import type { CollectorFeedbackStats } from "@/lib/collector/interfaces/collector-feedback-stats.interface";
 import type { CollectorFeedbackRow } from "@/lib/collector/interfaces/collector-feedback-row.interface";
@@ -39,11 +39,9 @@ async function loadFeedback(reportId: string, collectorIds: string[], category: 
     own: new Map<string, CollectorFeedbackRow>(), price: null as PriceReference | null };
   try {
     const admin = getAdminClient();
-    const [byCollector, resets, contacts, prices] = await Promise.all([
-      loadFeedbackByCollector(admin, collectorIds), loadFeedbackResets(admin, collectorIds),
-      loadReportContacts(admin, reportId), loadDealPrices(admin, category, condition, now),
+    const [stats, contacts, prices] = await Promise.all([
+      summarizeCollectors(admin, collectorIds, now), loadReportContacts(admin, reportId), loadDealPrices(admin, category, condition, now),
     ]);
-    const stats = new Map(collectorIds.map(id => [id, summarizeFeedback(byCollector.get(id) ?? [], now, resets.get(id) ?? null)]));
     return { stats, firstClick: contacts.firstClick, own: contacts.feedback, price: priceReference(prices) };
   } catch (error) {
     console.error("[recommendations:feedback]", error);

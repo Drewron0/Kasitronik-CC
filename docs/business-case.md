@@ -92,7 +92,7 @@ sedangkan yang punya struktur (aplikasi marketplace) **membebani pengepul**.
 - Urutan dasar tetap berdasarkan jarak.
 - *Jarang membalas* (>= 2 laporan, < 50% membalas) -> pindah ke bawah daftar.
 - *Disembunyikan* (>= 3 warga berbeda melapor tidak membalas / nomor tidak aktif dalam 30 hari, tanpa satu pun deal) ->
-  hilang dari rekomendasi dan muncul di `/admin/pengepul` bagian **Disembunyikan otomatis**.
+  hilang dari rekomendasi dan diberi label **Disembunyikan otomatis** di daftar `/admin/pengepul`.
 - Admin memilih **Tampilkan lagi** (laporan sebelum saat itu tidak dihitung lagi, kolom `collectors.feedback_reset_at`)
   atau **Nonaktifkan**.
 

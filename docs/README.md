@@ -15,6 +15,7 @@ Baca secara berurutan sesuai kebutuhan tugas:
 | 5 | `docs/collector-whatsapp-product-analysis.md` | **Product & Stakeholder Analysis:** pemetaan masalah semua pihak, *value proposition*, *positioning*, prioritas lingkup mahasiswa, dan sangkalan risiko empiris. | `ACTIVE` |
 | 6 | `docs/business-case.md` | **Kajian Bisnis:** masalah, alternatif & kelemahan, value, positioning, dan skenario implementasi ulasan & laporan pengepul. | `ACTIVE` |
 | 7 | `docs/superpowers/specs/2026-12-03-collector-feedback-design.md` | **Desain Ulasan & Laporan Pengepul:** `collector_feedback`, aturan sembunyi otomatis, patokan harga. | `ACTIVE` |
+| 8 | `docs/local-testing.md` | **Pengujian Lokal:** Supabase lokal via Docker, akun uji, data contoh `supabase/seed.sql`. | `ACTIVE` |
 
 ## Arsip Diskusi (`docs/archive/`)
 

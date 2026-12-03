@@ -2,7 +2,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { PRICE_WINDOW_DAYS, summarizeFeedback } from "./feedback.ts";
 import type { CollectorFeedbackRow } from "./interfaces/collector-feedback-row.interface.ts";
 import type { FeedbackStore } from "./interfaces/feedback-store.interface.ts";
-import type { HiddenCollector } from "./interfaces/hidden-collector.interface.ts";
 
 const FEEDBACK_COLUMNS = "collector_id,owner_id,outcome,rating,review,price_idr,updated_at";
 
@@ -82,12 +81,8 @@ export async function loadFeedbackResets(db: SupabaseClient, collectorIds: strin
   return new Map(rows.map(r => [r.id as string, r.feedback_reset_at as string | null]));
 }
 
-/** Active collectors that the auto-hide rule currently removes from recommendations. */
-export async function listHiddenCollectors(db: SupabaseClient, now: Date): Promise<HiddenCollector[]> {
-  const collectors = check(await db.from("collectors").select("id,name,phone,feedback_reset_at").eq("active", true)) ?? [];
-  const byCollector = await loadFeedbackByCollector(db, collectors.map(c => c.id as string));
-  return collectors.flatMap(c => {
-    const stats = summarizeFeedback(byCollector.get(c.id) ?? [], now, c.feedback_reset_at);
-    return stats.hidden ? [{ id: c.id as string, name: c.name as string, phone: c.phone as string, responseRate: stats.responseRate }] : [];
-  });
+/** Feedback summary per collector, respecting each collector's admin reset. */
+export async function summarizeCollectors(db: SupabaseClient, collectorIds: string[], now: Date) {
+  const [byCollector, resets] = await Promise.all([loadFeedbackByCollector(db, collectorIds), loadFeedbackResets(db, collectorIds)]);
+  return new Map(collectorIds.map(id => [id, summarizeFeedback(byCollector.get(id) ?? [], now, resets.get(id) ?? null)]));
 }

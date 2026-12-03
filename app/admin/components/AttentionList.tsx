@@ -19,44 +19,11 @@ export default function AttentionList({ data, onChanged }: AttentionListProps) {
     else onChanged();
   }
 
-  async function updateCollector(id: string, body: object) {
-    setError("");
-    setBusyId(id);
-    const result = await adminRequest(`/api/admin/collectors/${encodeURIComponent(id)}`, "PATCH", body);
-    setBusyId(null);
-    if (!result.ok) setError(result.error);
-    else onChanged();
-  }
-
-  const hidden = data.hidden ?? [];
-  if (!data.unclaimed.length && !data.problems.length && !hidden.length) return <p className={styles.muted}>Tidak ada yang perlu ditangani.</p>;
+  if (!data.unclaimed.length && !data.problems.length) return <p className={styles.muted}>Tidak ada yang perlu ditangani.</p>;
 
   return (
     <>
       {error && <p className={styles.fieldError} role="alert">{error}</p>}
-      {hidden.length > 0 && (
-        <section className={styles.section} aria-labelledby="hidden-heading">
-          <h3 id="hidden-heading" className={styles.subheading}>Disembunyikan otomatis</h3>
-          <ul className={styles.list}>
-            {hidden.map(shop => (
-              <li key={shop.id} className={styles.row}>
-                <div className={styles.rowMain}>
-                  <span className={styles.rowTitle}>{shop.name}</span>
-                  <span className={styles.muted}>
-                    {shop.phone} - {shop.responseRate === null ? "belum ada balasan" : `${Math.round(shop.responseRate * 100)}% membalas`}
-                  </span>
-                </div>
-                <div className={styles.rowActions}>
-                  <button type="button" className={styles.secondaryButton} disabled={busyId === shop.id}
-                    onClick={() => updateCollector(shop.id, { feedbackReset: true })}>Tampilkan lagi</button>
-                  <button type="button" className={styles.secondaryButton} disabled={busyId === shop.id}
-                    onClick={() => updateCollector(shop.id, { active: false })}>Nonaktifkan</button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
       {data.unclaimed.length > 0 && (
         <section className={styles.section} aria-labelledby="unclaimed-heading">
           <h3 id="unclaimed-heading" className={styles.subheading}>Belum terambil</h3>

@@ -47,8 +47,7 @@ function harness({ user = {id: "owner"}, owner = "owner", shops = [], missingPho
     "@/lib/collector/recommend": {rankCollectors}, "@/lib/collector/whatsapp": {buildWhatsappOfferMessage, buildWhatsappUrl},
     "@/lib/collector/feedback": feedbackRules,
     "@/lib/collector/supabase-feedback-store": feedback ?? {
-      async loadFeedbackByCollector() { throw Error("relation collector_feedback does not exist"); },
-      async loadFeedbackResets() { return new Map(); },
+      async summarizeCollectors() { throw Error("relation collector_feedback does not exist"); },
       async loadReportContacts() { return { firstClick: new Map(), feedback: new Map() }; },
       async loadDealPrices() { return []; },
     },
@@ -117,8 +116,9 @@ test("feedback hides silent collectors, sinks low responders, and attaches the o
   };
   const own = {collectorId: "2", ownerId: "owner", outcome: "deal", rating: 4, review: null, priceIdr: 15000, updatedAt: at(1)};
   const h = harness({shops: [shop(0), shop(1), shop(2)], feedback: {
-    async loadFeedbackByCollector() { return new Map(Object.entries(rows)); },
-    async loadFeedbackResets() { return new Map(); },
+    async summarizeCollectors(_db, ids, now) {
+      return new Map(ids.map(id => [id, feedbackRules.summarizeFeedback(rows[id] ?? [], now, null)]));
+    },
     async loadReportContacts() { return { firstClick: new Map([["2", at(2)]]), feedback: new Map([["2", own]]) }; },
     async loadDealPrices() { return [10000, 20000, 30000]; },
   }});

@@ -59,7 +59,7 @@ dipakai untuk (a) ulasan dan rating, (b) menurunkan atau menyembunyikan pengepul
 - Logika murni di `lib/collector/feedback.ts` (validasi, statistik, status sembunyi, urutan, patokan harga) - diuji unit.
 - Halaman rekomendasi memuat klik & feedback milik laporan ini + statistik semua kandidat; kartu menampilkan
   statistik dan tombol "Laporkan hasil" (modal ber-backdrop blur) bila sudah diklik.
-- Admin: bagian "Pengepul disembunyikan otomatis" di daftar perhatian, tombol "Tampilkan lagi".
+- Admin: di daftar `/admin/pengepul`, pengepul tersembunyi diberi label "Disembunyikan otomatis", persentase membalas, dan tombol "Tampilkan lagi".
 
 ## 5. Keputusan builder
 - Ulasan publik hanya dari `deal` (transaksi terverifikasi warga) untuk mengurangi teks kasar/fitnah.

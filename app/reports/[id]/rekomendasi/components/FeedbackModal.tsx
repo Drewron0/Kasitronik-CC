@@ -18,8 +18,10 @@ export default function FeedbackModal({ reportId, collectorId, collectorName, in
     price: initial?.priceIdr != null ? initial.priceIdr.toLocaleString("id-ID") : "", complete: true,
   });
   const [errors, setErrors] = useState<FieldErrors>({});
+  const [hoverRating, setHoverRating] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const deal = form.outcome === "deal";
+  const activeRating = hoverRating ?? form.rating ?? 0;
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape" && !saving) onClose(); };
@@ -75,10 +77,25 @@ export default function FeedbackModal({ reportId, collectorId, collectorName, in
         {deal && <>
           <fieldset className={styles.group} disabled={saving}>
             <legend>Nilai pengepul</legend>
-            <div className={styles.rating}>
-              {[1, 2, 3, 4, 5].map(value => (
-                <button key={value} type="button" aria-pressed={form.rating === value} onClick={() => set("rating", value)}>{value}</button>
-              ))}
+            <div className={styles.rating} onMouseLeave={() => setHoverRating(null)}>
+              {[1, 2, 3, 4, 5].map(value => {
+                const active = value <= activeRating;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-label={`${value} bintang`}
+                    aria-pressed={form.rating === value}
+                    data-active={active}
+                    onMouseEnter={() => setHoverRating(value)}
+                    onClick={() => set("rating", value)}
+                  >
+                    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill={active ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                    </svg>
+                  </button>
+                );
+              })}
             </div>
             {errors.rating && <p className={styles.fieldError}>{errors.rating}</p>}
           </fieldset>

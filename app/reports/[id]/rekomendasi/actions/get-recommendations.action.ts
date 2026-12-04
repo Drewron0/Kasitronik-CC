@@ -7,6 +7,7 @@ import { signedPhotoUrl } from "@/app/collector/photo";
 import { rankCollectors } from "@/lib/collector/recommend";
 import { MAX_SEARCH_RADIUS_KM } from "@/lib/collector/rules";
 import { buildWhatsappOfferMessage, buildWhatsappUrl } from "@/lib/collector/whatsapp";
+import { buildShortPhotoUrl } from "@/lib/collector/photo-link";
 import { orderRecommendations, priceReference } from "@/lib/collector/feedback";
 import { loadDealPrices, loadReportContacts, summarizeCollectors } from "@/lib/collector/supabase-feedback-store";
 import type { ItemDetails } from "@/app/reports/interfaces/item-details.interface";
@@ -69,7 +70,10 @@ export async function getRecommendations(id: string) {
     const ranked = rankCollectors(await nearbyCollectors(coordinates.latitude), coordinates);
     const feedback = await loadFeedback(row.id, ranked.map(shop => shop.id), row.category, row.condition);
     const shops = orderRecommendations(ranked, feedback.stats);
-    const photoUrl = shops.length ? await signedPhotoUrl(row.photo_path, 7 * 24 * 60 * 60) : null;
+    const signedUrl = shops.length ? await signedPhotoUrl(row.photo_path, 7 * 24 * 60 * 60) : null;
+    const appUrl = process.env.APP_BASE_URL?.trim();
+    const secret = process.env.SUPABASE_SECRET_KEY;
+    const photoUrl = signedUrl && appUrl && secret ? buildShortPhotoUrl(appUrl, row.id, secret) : signedUrl;
     const cards = shops.map(shop => ({
       id: shop.id, name: shop.name, address: shop.address, distanceKm: shop.distanceKm, pickupAvailable: shop.pickup_available,
       waUrl: buildWhatsappUrl(shop.phone, buildWhatsappOfferMessage({ name: shop.name, details, location, photoUrl, pickupAvailable: shop.pickup_available })),

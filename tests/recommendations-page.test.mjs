@@ -5,6 +5,7 @@ import ts from "typescript";
 import { isCoordinates } from "../app/location/location.ts";
 import { rankCollectors } from "../lib/collector/recommend.ts";
 import { buildWhatsappOfferMessage, buildWhatsappUrl } from "../lib/collector/whatsapp.ts";
+import { buildShortPhotoUrl } from "../lib/collector/photo-link.ts";
 import * as feedbackRules from "../lib/collector/feedback.ts";
 
 async function load(path, dependencies) {
@@ -45,6 +46,7 @@ function harness({ user = {id: "owner"}, owner = "owner", shops = [], missingPho
     } },
     "@/lib/collector/rules": { MAX_SEARCH_RADIUS_KM: 25 },
     "@/lib/collector/recommend": {rankCollectors}, "@/lib/collector/whatsapp": {buildWhatsappOfferMessage, buildWhatsappUrl},
+    "@/lib/collector/photo-link": {buildShortPhotoUrl},
     "@/lib/collector/feedback": feedbackRules,
     "@/lib/collector/supabase-feedback-store": feedback ?? {
       async summarizeCollectors() { throw Error("relation collector_feedback does not exist"); },
